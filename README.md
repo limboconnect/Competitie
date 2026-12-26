@@ -31,6 +31,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.10.0** (27 december 2026): Totaaloverzicht als eigen knop in het menu, Overzicht heet nu Start
 - **1.9.0** (27 december 2026): Speeldagen en Dagen samengevoegd tot één lijst bij Speeldagen
 - **1.8.0** (27 december 2026): speeldagen in het totaaloverzicht met teams in sportkleur, uitteams en inhaaldagen
 - **1.7.1** (27 december 2026): handleiding bijgewerkt, met een hoofdstuk over delen en printen
