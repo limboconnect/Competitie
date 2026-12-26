@@ -64,6 +64,7 @@ nav button[aria-current=page]{color:var(--link);border-top-color:var(--blue)}
 .tag{font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:4px;padding:2px 7px;white-space:nowrap}
 .tag.full{background:var(--clay);color:#fff;border-color:var(--clay)}.tag.ok{background:var(--pri);color:#fff;border-color:var(--pri)}.tag.home{background:var(--ball);color:#222;border-color:var(--ball)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 3px}.chips button{flex:none;padding:6px 13px}.chips [aria-pressed=true]{background:var(--pri);color:#fff;border-color:var(--pri)}
+:is([data-a=fsport],[data-a=allmail]):is([data-id=tennis],[data-id=padel])::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;background:var(--turf)}:is([data-a=fsport],[data-a=allmail])[data-id=tennis]::before{background:var(--clay)}.chips [data-id=tennis][aria-pressed=true]{background:var(--clay);border-color:var(--clay)}.chips [data-id=padel][aria-pressed=true]{background:var(--turf);border-color:var(--turf)}.chips [data-a=fsport][aria-pressed=true]::before{background:#fff}
 .date{width:54px;flex:none;text-align:center;font:600 25px/1.15 Oswald,sans-serif;border:1px solid var(--line);border-radius:10px;overflow:hidden;padding-bottom:4px}.date small{display:block;font:600 13px/1.5 Barlow,sans-serif;color:var(--mut)}.date small:first-child{background:var(--pri);color:#fff;margin-bottom:3px}
 details{border-bottom:1px solid var(--line)}summary{min-height:48px;padding:12px 0;font-weight:600;cursor:pointer}
 dialog{border:0;padding:0;width:100%;max-width:640px;max-height:92dvh;margin:auto auto 0;background:var(--bg);color:var(--ink);border-radius:16px 16px 0 0}
@@ -88,7 +89,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 6px 
 <div id="toast" role="status"></div>
 <script src="config.js"></script>
 <script src="lib/supabase.js"></script>
-<script src="koppeling.js?v=1.6.0"></script>
+<script src="koppeling.js?v=1.6.1"></script>
 <script>
 // Maakt de Excel-export: neemt het clubbestand als basis en bouwt de tabbladen met teams, speeldagen en kosten
 // opnieuw op in clubstijl. Andere tabbladen blijven staan. opt: {najaar, titel, datum, logo, plans, dagen, speelt}
@@ -325,7 +326,7 @@ return `<div class="top"><img src="logo.png" alt=""><h1>Kosten en blikken<small>
 <h2>Gegevens voor de aanvoerders</h2><p class="mut">Deze komen in het bericht per team.</p><div class="two"><div><label for="i-betaal">Betalen vóór</label><input type="date" id="i-betaal" data-info="betaal" value="${esc(info().betaal)}"></div><div></div><div><label for="i-ballen">Ballen ophalen op</label><input type="date" id="i-ballen" data-info="ballen" value="${esc(info().ballen)}"></div><div><label for="i-tijd">Tijd</label><input id="i-tijd" data-info="tijd" placeholder="19.30" value="${esc(info().tijd)}"></div></div><label for="i-rek">Rekeningnummer van de vereniging</label><input id="i-rek" data-info="rek" value="${esc(info().rek)}">
 <h2>Bijdrage per team</h2><p class="mut">${S.season==='vj27'?'Overgenomen uit de berekening van 2026.':'Overgenomen uit de brief van najaar 2026.'}</p>${r.map(x=>`<div class="line"><label for="fee-${esc(x.c.id)}" style="margin:0">${DAG[x.c.day]} ${esc(x.c.sport)}</label><input id="fee-${esc(x.c.id)}" data-fee="${esc(x.c.id)}" inputmode="decimal" style="width:100px;text-align:right" value="${esc(x.c.fee)}"></div>`).join('')}`}};
 function tlist(){const q=norm(S.q),l=sorted().filter(t=>(!S.sport||t.sport===S.sport)&&(!S.day||t.day===S.day)&&(!S.status||t.status===S.status)&&(!q||norm([t.name,...(t.members||[])].join(' ')).includes(q)));let d='';
-return `<p class="mut" style="margin-top:12px">${l.length} van ${teams.length} teams</p>`+(l.map(t=>{const h=t.day!==d?`<h2>${DAG[t.day]||''}</h2>`:'';d=t.day;return h+row(t)}).join('')||'<p>Geen teams gevonden. Pas je zoekopdracht of filter aan.</p>')}
+return `<p class="mut" style="margin-top:12px">${l.length} van ${teams.length} teams</p>`+(l.map(t=>{const h=t.day!==d?`<h2>${DAG[t.day]||''}</h2>`:'';d=t.day;return h+row(t)}).join('')||(S.sport&&!teams.some(t=>t.sport===S.sport)?`<p>Er zijn nog geen ${S.sport}teams ingeschreven.</p><button class="pri" data-a="new" data-id="${S.sport}">Eerste ${S.sport}team inschrijven</button>`:'<p>Geen teams gevonden. Pas je zoekopdracht of filter aan.</p>'))}
 const ready=()=>got.teams&&got.comps&&got.days&&got.solo;
 function render(){$('nav').innerHTML=TABS.map(([k,l])=>`<button data-a="tab" data-id="${k}" ${S.tab===k||(k==='overzicht'&&S.tab==='totaal')?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>${l}</button>`).join('');
 if(failed){$('app').innerHTML=`<div class="top"><img src="logo.png" alt=""><h1>TPV Voerendaal</h1></div><p>${esc(failed)}</p>`;return}
@@ -535,7 +536,7 @@ deel(i){S.deel=i;render()},
 tab(i){if($('dlg').open)close();S.tab=i;render();scrollTo(0,0)},sport(i){Object.assign(S,{tab:'teams',sport:i,status:'',day:'',q:''});render();scrollTo(0,0)},status(i){Object.assign(S,{tab:'teams',status:i,sport:'',day:'',q:''});render();scrollTo(0,0)},
 fsport(i){S.sport=i;if(!i)S.day='';render()},fday(i){S.day=S.day===i?'':i;render()},past(){S.past=!S.past;render()},
 team(i){S.open={k:'team',id:i};draw();$('dlg').scrollTop=0},day(i){S.open={k:'day',id:i};draw();$('dlg').scrollTop=0},dates(){S.open={k:'dates',id:comps[0]?.id||'tennis-vr'};draw()},close,
-mail(){mail()},new(){form(blank)},parse(){const v=$('mt').value;if(!v.trim())return toast('Plak eerst de tekst van de mail');form(parse(v))},edit(i){form(teams.find(t=>t.id===i),i)},
+mail(){mail()},new(i){const s=i||S.tab==='teams'&&S.sport;form(s?{...blank,sport:s}:blank)},parse(){const v=$('mt').value;if(!v.trim())return toast('Plak eerst de tekst van de mail');form(parse(v))},edit(i){form(teams.find(t=>t.id===i),i)},
 next(i,b){setSt(i,b.dataset.v)},
 del(i,b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Tik nogmaals om te verwijderen';return}const{id,...old}=teams.find(t=>t.id===i);close();save(()=>db.doc('teams/'+i).delete(),'Team verwijderd',()=>save(()=>db.doc('teams/'+i).set(old),'Team teruggezet'))},
 game(i,b){const t=teams.find(t=>t.id===i),v=t.games?.[b.dataset.d]===b.dataset.v?'':b.dataset.v;upd('teams/'+i,{games:{...t.games,[b.dataset.d]:v},...(v!=='thuis'&&t.loc?.[b.dataset.d]?{loc:{...t.loc,[b.dataset.d]:''}}:{})})},
