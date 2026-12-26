@@ -25,3 +25,13 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 | `config.js` | adres en openbare sleutel van het Supabase-project |
 | `supabase/setup.sql` | tabellen en toegangsregels |
 | `lib/` | supabase-js 2.120.0 en ExcelJS 4.4.0 |
+
+## Versies
+
+Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
+
+- **1.0.0** (26 december 2026): eerste versie
+
+## Copyright
+
+© 2026 Ilja Lemmens. Alle rechten voorbehouden. Het logo is van TPV Voerendaal. De bibliotheken in `lib/` vallen onder hun eigen licentie.

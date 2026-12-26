@@ -1,12 +1,14 @@
 // Verbindt de app met Supabase: inloggen, gegevens lezen en opslaan, en Excel-bestanden bewaren op het toestel.
+// © 2026 Ilja Lemmens
 {
+const VERSIE = '1.0.0', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
 const cfg = window.TPV_CONFIG || {}, el = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; };
 const sb = cfg.url && cfg.key ? supabase.createClient(cfg.url, cfg.key) : null;
 
 const poort = el(`<div id="poort"><form><img src="logo.png" alt=""><h1>TPV competitieleiding</h1>
 <div id="velden"><label for="p-mail">Mailadres</label><input id="p-mail" type="email" autocomplete="username" autocapitalize="off" required>
 <label for="p-ww">Wachtwoord</label><input id="p-ww" type="password" autocomplete="current-password" required>
-<button class="pri" type="submit">Inloggen</button></div><p id="p-melding" role="alert"></p></form></div>`);
+<button class="pri" type="submit">Inloggen</button></div><p id="p-melding" role="alert"></p><p class="recht">${RECHT}</p></form></div>`);
 const melding = (t) => { poort.querySelector('#p-melding').textContent = t; };
 document.addEventListener('DOMContentLoaded', () => { if (!open) document.body.append(poort); });
 let open = false;
@@ -42,7 +44,7 @@ const toegang = (async () => {
 })();
 
 function account(mail) {
-  const v = el('<footer id="account"><span></span><button type="button" id="a-ww">Wachtwoord wijzigen</button><button type="button" id="a-uit">Uitloggen</button></footer>');
+  const v = el('<footer id="account"><span></span><button type="button" id="a-ww">Wachtwoord wijzigen</button><button type="button" id="a-uit">Uitloggen</button><p class="recht">' + RECHT + '</p></footer>');
   v.querySelector('span').textContent = mail;
   v.querySelector('#a-uit').onclick = () => sb.auth.signOut({ scope: 'local' });
   v.querySelector('#a-ww').onclick = () => {
