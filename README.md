@@ -30,6 +30,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.1.0** (26 december 2026): banenindeling padel (vrijdag 1 baan per team, weekend 2) en meer uitleg in het bericht aan aanvoerders
 - **1.0.0** (26 december 2026): eerste versie
 
 ## Copyright
