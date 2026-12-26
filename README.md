@@ -31,6 +31,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.5.0** (26 december 2026): invullen waar sleutel en envelop worden opgehaald en ingeleverd
 - **1.4.2** (26 december 2026): speelt er één team thuis, dan opent en sluit dat team
 - **1.4.1** (26 december 2026): sleutel en envelop ophalen toegevoegd bij de kantinedienst
 - **1.4.0** (26 december 2026): totaaloverzicht delen als afbeelding of pdf, per sport en met één kantineschema
