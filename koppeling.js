@@ -1,14 +1,17 @@
 // Verbindt de app met Supabase: inloggen, gegevens lezen en opslaan, en Excel-bestanden bewaren op het toestel.
 // © 2026 Ilja Lemmens
 {
-const VERSIE = '1.1.0', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
+const VERSIE = '1.2.0', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
+// Testversie: zet TEST op false zodra de app leidend wordt. Haal dan ook het blok TEST uit handleiding.html.
+const TEST = true;
+window.TPV_TEST = TEST;
 const cfg = window.TPV_CONFIG || {}, el = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; };
 const sb = cfg.url && cfg.key ? supabase.createClient(cfg.url, cfg.key) : null;
 
-const poort = el(`<div id="poort"><form><img src="logo.png" alt=""><h1>TPV competitieleiding</h1>
+const poort = el(`<div id="poort"><form><img src="logo.png" alt=""><h1>TPV competitieleiding</h1>${TEST ? '<p class="test"><b>Testversie.</b> Het Excel-bestand is leidend.</p>' : ''}
 <div id="velden"><label for="p-mail">Mailadres</label><input id="p-mail" type="email" autocomplete="username" autocapitalize="off" required>
 <label for="p-ww">Wachtwoord</label><input id="p-ww" type="password" autocomplete="current-password" required>
-<button class="pri" type="submit">Inloggen</button></div><p id="p-melding" role="alert"></p><p class="recht">${RECHT}</p></form></div>`);
+<button class="pri" type="submit">Inloggen</button></div><p id="p-melding" role="alert"></p><p><a href="handleiding.html">Handleiding</a></p><p class="recht">${RECHT}</p></form></div>`);
 const melding = (t) => { poort.querySelector('#p-melding').textContent = t; };
 document.addEventListener('DOMContentLoaded', () => { if (!open) document.body.append(poort); });
 let open = false;
@@ -44,7 +47,7 @@ const toegang = (async () => {
 })();
 
 function account(mail) {
-  const v = el('<footer id="account"><span></span><button type="button" id="a-ww">Wachtwoord wijzigen</button><button type="button" id="a-uit">Uitloggen</button><p class="recht">' + RECHT + '</p></footer>');
+  const v = el('<footer id="account"><span></span><a href="handleiding.html">Handleiding</a><button type="button" id="a-ww">Wachtwoord wijzigen</button><button type="button" id="a-uit">Uitloggen</button><p class="recht">' + RECHT + '</p></footer>');
   v.querySelector('span').textContent = mail;
   v.querySelector('#a-uit').onclick = () => sb.auth.signOut({ scope: 'local' });
   v.querySelector('#a-ww').onclick = () => {
