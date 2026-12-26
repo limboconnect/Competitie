@@ -1,0 +1,27 @@
+# TPV competitie
+
+App voor de competitieleiding van TPV Voerendaal: teams inschrijven, speeldagen, banenschema, kantinedienst, bijdragen en export naar Excel.
+
+De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zichtbaar na inloggen. **Zet nooit namen, mailadressen of Excel-bestanden in deze repo: hij is openbaar.**
+
+## Eenmalig instellen
+
+1. **Database:** open in Supabase de SQL Editor, plak `supabase/setup.sql` en klik op Run.
+2. **Toegang:** voeg de mailadressen toe die erin mogen, in kleine letters:
+   ```sql
+   insert into public.leiding (email) values ('naam@voorbeeld.nl');
+   ```
+3. **Accounts:** maak bij Authentication, Users voor elk van die adressen een gebruiker aan met een wachtwoord en zet Auto Confirm aan.
+4. **Zelf registreren uitzetten:** zet bij Authentication, in de instellingen voor aanmelden, "Allow new users to sign up" uit.
+5. **Koppelen:** vul in `config.js` de Project URL en de publishable key in. Nooit de secret key.
+6. **Online zetten:** GitHub, Settings, Pages, Deploy from a branch, `main` en `/ (root)`.
+
+## Bestanden
+
+| Bestand | Inhoud |
+|---|---|
+| `index.html` | de app |
+| `koppeling.js` | inloggen en opslaan in Supabase |
+| `config.js` | adres en openbare sleutel van het Supabase-project |
+| `supabase/setup.sql` | tabellen en toegangsregels |
+| `lib/` | supabase-js 2.120.0 en ExcelJS 4.4.0 |

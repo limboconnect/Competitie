@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<title>TPV competitieleiding</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0c5588">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1620);--ink:light-dark(#10202e,#eef3f7);--mut:light-dark(#526371,#a5b5c3);--line:light-dark(#dbe1e6,#283747);--soft:light-dark(#eef1f3,#182432);--navy:light-dark(#0c5588,#0a3b5f);--blue:#2272b4;--pri:light-dark(#0c5588,#2272b4);--clay:#bd4a24;--turf:#2272b4;--ball:#d8ee3f;--link:light-dark(#0c5588,#86c1f2);--warn:light-dark(#a83a14,#ff9d78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:600;line-height:1.12;margin:0}
+h1{font-size:30px}h2{font-size:23px;font-weight:500;margin:28px 0 10px}h3{font-size:20px}p{margin:0 0 10px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 14px;font-weight:600}
+button.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+button.txt{border:0;background:none;color:var(--link);padding:8px 0}
+input,select,textarea{width:100%;min-height:44px;border:1px solid light-dark(#8d95a5,#5d6980);border-radius:8px;background:var(--bg);padding:9px 11px;font-size:16px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.mut{color:var(--mut);font-size:14px}.warn{color:var(--warn)}
+#poort{position:fixed;inset:0;z-index:20;background:var(--navy);color:#fff;display:grid;place-items:center;padding:24px;overflow:auto}#poort form{width:100%;max-width:340px}#poort img{display:block;width:130px;height:130px;margin:0 auto 18px}#poort h1{text-align:center}#poort input{background:#fff;color:#10202e;border-color:#fff}#poort button{width:100%;margin-top:18px;background:#d8ee3f;color:#1b2a10;border-color:#d8ee3f}#poort p{margin-top:14px;text-align:center}#account{max-width:760px;margin:auto;padding:0 16px calc(96px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;font-size:14px;color:var(--mut)}#account button{border:0;background:none;padding:0;color:var(--link);font-size:14px}main:has(+#account){padding-bottom:28px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{max-width:760px;margin:auto;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(100px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.top,.hero{background:var(--navy);color:#fff;box-shadow:0 0 0 100vmax var(--navy);clip-path:inset(0 -100vmax);margin:calc(-16px - env(safe-area-inset-top,0px)) 0 18px;padding:calc(12px + env(safe-area-inset-top,0px)) 0 12px}
+.top{display:flex;align-items:center;gap:12px}.top img{width:52px;height:52px;flex:none}.top h1{flex:1;font-size:27px}.scroll{overflow-x:auto}.top button{background:#fff;color:#0c5588;border-color:#fff}
+.top small{display:block;font:500 14px/1.3 Barlow,sans-serif}.sz{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#0003;border-radius:12px;padding:4px}.sz button{background:none;border:0;color:#fff}.sz button[aria-pressed=true]{background:#fff;color:#0c5588}
+.kpi{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px;margin:4px 0 16px}.kpi div{font-size:14px;color:var(--mut)}.kpi b{display:block;font:600 clamp(26px,7.4vw,38px)/1.15 Oswald,sans-serif;color:var(--link)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;background:var(--soft);border-radius:12px;padding:4px}.tabs button{border:0;background:none;padding:6px 2px;font-size:15px}.tabs [aria-pressed=true]{background:var(--pri);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}.card{display:flex;flex-direction:column;text-align:left;padding:0;overflow:hidden;font-weight:400;border-radius:12px;justify-content:flex-start}.ch{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;background:var(--turf);color:#fff;padding:9px 10px;font-size:17px;line-height:1.2}.tennis .ch{background:var(--clay)}.ch svg{width:24px;height:24px;flex:none}.cs{width:100%;background:var(--soft);padding:5px 10px;font-size:14px;font-weight:600}.cm{display:grid;gap:2px;padding:9px 10px;font-size:15px;flex:1;align-content:start}.cf{width:100%;padding:6px 10px;border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;margin:14px 0 0;font-size:14px}.key i,.mx td i{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;font-style:normal;font-weight:600;font-size:14px}.g-thuis{background:var(--ball);color:#1b2a10}.g-klim{background:var(--clay);color:#fff}.g-uit{border:1px solid var(--line)}.g-vrij{background:var(--soft);color:var(--mut)}i.inh,.mx th.inh{background:light-dark(#6d8ba1,#48627a)!important}
+.mx{border-collapse:separate;border-spacing:0;width:auto;min-width:100%}.mx th,.mx td{padding:6px 5px;text-align:center!important;font-size:14px;min-width:42px}.mx thead th{background:var(--navy);color:#fff;font-weight:500;line-height:1.15}.mx thead b{display:block;font:600 18px/1.1 Oswald,sans-serif}.mx .name{position:sticky;left:0;background:var(--bg);text-align:left!important;min-width:112px;max-width:150px;padding-left:8px;font-weight:600;z-index:1}.mx thead .name{background:var(--navy)}.mx .name small{display:block;font-weight:400;font-size:13px;color:var(--mut)}.mx .nee{background:repeating-linear-gradient(135deg,var(--soft) 0 4px,transparent 4px 8px)}.mx tfoot>tr>*{background:var(--soft);font-weight:600}
+dl{margin:0;display:grid;gap:3px}dl.kan div{grid-template-columns:96px minmax(0,1fr)}dl div{display:grid;grid-template-columns:68px minmax(0,1fr)}dt{color:var(--mut);font-size:14px}dd{margin:0}.sum td{font-weight:600;background:var(--soft)}.sum td:first-child{padding-left:8px}.sum td:last-child{padding-right:8px}.big{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--navy);color:#fff;border-radius:12px;padding:14px 16px;margin-top:24px}.big b{font:600 26px Oswald,sans-serif}.btn{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:600;color:inherit;text-decoration:none}
+.vk{display:flex;gap:6px;flex:none}.vk button{padding:6px 11px;font-size:15px}.vk [aria-pressed=true]{background:var(--pri);color:#fff;border-color:var(--pri)}
+.dl{margin:16px 0 0;padding:12px 14px;border-radius:10px;background:var(--ball);color:#1b2a10}.cap{padding:8px 0}.cap>div{display:flex;justify-content:space-between}.cap p{margin:4px 0 0;font-size:14px}.cb{display:block;height:12px;border-radius:6px;background:var(--soft);overflow:hidden;margin-top:5px}.cb i{display:block;height:100%;border-radius:6px;background:var(--turf)}.cb i.tennis{background:var(--clay)}
+.hero{display:grid;gap:14px;padding-bottom:20px}.id{display:flex;align-items:center;gap:14px}.id img{width:92px;height:92px;flex:none}.id p{margin:4px 0 0;font-size:16px}
+@media(min-width:680px){.sz{grid-column:1/-1}.hero{grid-template-columns:minmax(0,4fr) minmax(0,7fr);align-items:center;gap:24px}.id{display:block}.id img{width:150px;height:150px;margin-bottom:14px}}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px);z-index:2}
+nav button{flex:1;max-width:160px;border:0;border-radius:0;min-height:62px;padding:5px 2px;color:var(--mut);background:none;border-top:4px solid transparent;font-size:clamp(13px,3.6vw,15px)}
+nav svg{display:block;width:26px;height:26px;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=page]{color:var(--link);border-top-color:var(--blue)}
+.court{position:relative;aspect-ratio:720/470;border-radius:14px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr}
+.court svg{position:absolute;inset:0;width:100%;height:100%}
+.court button{position:relative;border:0;border-radius:0;background:none;color:#fff;padding:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:12%}
+.court button:focus-visible{outline-color:#fff;outline-offset:-6px}
+.court .lab{font-size:17px;font-weight:600}.court .num{font-size:clamp(60px,19vw,92px);line-height:1;text-shadow:0 3px 0 #0003}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.steps button{border:0;border-radius:0;color:#fff;background:var(--blue);padding:14px 4px 14px 18px;text-align:left;font-size:14px;line-height:1.25;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%)}
+.steps button:first-child{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%);padding-left:12px}
+.steps button:nth-child(2){background:light-dark(#0c5588,#0f5486)}.steps button:last-child{background:var(--ball);color:#1b2a10}
+.steps b{display:block;font:600 38px/1.1 Oswald,sans-serif}.steps button:focus-visible{outline-offset:-5px;outline-color:currentColor}
+.row{display:flex;width:100%;gap:12px;align-items:center;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 0;text-align:left;font-weight:400;background:none}
+.row>span:nth-child(2){flex:1}.row b{display:block;font-size:17px;font-weight:600}.row small{color:var(--mut);font-size:14px;display:block}
+.ico{width:44px;height:44px;flex:none;border-radius:12px;background:var(--clay);display:grid;place-items:center}.ico.padel{background:var(--turf)}.ico svg{width:30px;height:30px}
+.prog{display:flex;gap:3px;margin-top:7px;max-width:150px}.prog i{flex:1;height:5px;border-radius:3px;background:var(--line)}.prog i.on{background:var(--pri)}
+.tag{font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:4px;padding:2px 7px;white-space:nowrap}
+.tag.full{background:var(--clay);color:#fff;border-color:var(--clay)}.tag.ok{background:var(--pri);color:#fff;border-color:var(--pri)}.tag.home{background:var(--ball);color:#222;border-color:var(--ball)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 3px}.chips button{flex:none;padding:6px 13px}.chips [aria-pressed=true]{background:var(--pri);color:#fff;border-color:var(--pri)}
+.date{width:54px;flex:none;text-align:center;font:600 25px/1.15 Oswald,sans-serif;border:1px solid var(--line);border-radius:10px;overflow:hidden;padding-bottom:4px}.date small{display:block;font:600 13px/1.5 Barlow,sans-serif;color:var(--mut)}.date small:first-child{background:var(--pri);color:#fff;margin-bottom:3px}
+details{border-bottom:1px solid var(--line)}summary{min-height:48px;padding:12px 0;font-weight:600;cursor:pointer}
+dialog{border:0;padding:0;width:100%;max-width:640px;max-height:92dvh;margin:auto auto 0;background:var(--bg);color:var(--ink);border-radius:16px 16px 0 0}
+dialog::backdrop{background:#0009}
+.sh{position:sticky;top:0;background:var(--navy);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);z-index:1}
+.sh button{background:none;border-color:#fff9;color:#fff}.sh :focus-visible{outline-color:#fff}
+.sb{padding:14px 18px calc(24px + env(safe-area-inset-bottom,0px))}
+@media(min-width:700px){dialog{margin:auto;border-radius:12px}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.seg{display:flex}.seg button{border-radius:0;margin-left:-1px;padding:6px 10px;font-size:15px}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
+.seg [aria-pressed=true]{background:var(--pri);color:#fff}.seg .home[aria-pressed=true]{background:var(--ball);color:#222}
+.gm{display:grid;gap:6px;flex:none}.kl{padding:6px 10px;font-size:15px;max-width:172px}.kl.weg{background:var(--clay);color:#fff;border-color:var(--clay)}
+.line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 6px 8px 0;border-bottom:1px solid var(--line)}td:not(:first-child),th:not(:first-child){text-align:right}
+#toast{position:fixed;left:50%;translate:-50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:8px;display:none;align-items:center;gap:12px;z-index:9;max-width:92vw;width:max-content}
+#toast button{background:none;border:0;color:inherit;text-decoration:underline}
+</style>
+<main id="app"><div class="top"><img src="logo.png" alt=""><h1>TPV Voerendaal</h1></div><p class="mut" id="load">Teams laden…</p></main>
+<nav id="nav" aria-label="Hoofdmenu"></nav>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<div id="toast" role="status"></div>
+<script src="config.js"></script>
+<script src="lib/supabase.js"></script>
+<script src="koppeling.js"></script>
+<script>
+// Maakt de Excel-export: neemt het clubbestand als basis en bouwt de tabbladen met teams, speeldagen en kosten
+// opnieuw op in clubstijl. Andere tabbladen blijven staan. opt: {najaar, titel, datum, logo, plans, dagen, speelt}
+async function vulExcel(buf,teams,comps,opt={}){
+const wb=new ExcelJS.Workbook();await wb.xlsx.load(buf);const warn=[];
+const find=n=>wb.worksheets.find(w=>w.name.trim().toLowerCase()===n.toLowerCase());
+const miss=['Teams Padel','Teams Tennis','Vrijdag','Zondag'].filter(n=>!find(n));
+if(miss.length)throw Object.assign(new Error('Dit lijkt niet jullie competitiedocument. Tabbladen ontbreken: '+miss.join(', ')),{user:1});
+const DN={di:'Dinsdag',do:'Donderdag',vr:'Vrijdag',za:'Zaterdag',zo:'Zondag'},SP={tennis:'Tennis',padel:'Padel'},STAT={aangemeld:'Aangemeld per mail',ingeschreven:'Ingeschreven bij KNLTB',ingedeeld:'Indeling bekend'};
+const q=n=>/^\w+$/.test(n)?n:`'${n}'`,L=n=>{let s='';while(n){s=String.fromCharCode(65+(n-1)%26)+s;n=(n-1)/26|0}return s},N=s=>[...s].reduce((a,c)=>a*26+c.charCodeAt(0)-64,0),F=(formula,result)=>({formula,result});
+const utc=s=>new Date(s+'T00:00:00Z'),titel=opt.titel||'Voorjaarscompetitie 2027',speelt=opt.speelt||(()=>true);
+teams=[...teams].sort((a,b)=>a.id<b.id?-1:1);
+const comp=(s,d)=>comps.find(c=>c.sport===s&&c.day===d),of=(s,d)=>teams.filter(t=>t.sport===s&&t.day===d);
+const soort=t=>[t.soort,t.leeftijd].filter(Boolean).join(' '),kl=t=>t.klasse?t.klasse+'e klasse':t.wens?'wens '+t.wens+'e klasse':'';
+// gedeelde formules uitschrijven, zodat de overgebleven tabbladen blijven rekenen
+for(const w of wb.worksheets)w.eachRow(r=>r.eachCell(c=>{if(c.formula&&c.type===ExcelJS.ValueType.Formula)c._f=[c.formula,c.result]}));
+for(const w of wb.worksheets)w.eachRow(r=>r.eachCell(c=>{if(c._f){c.value=F(...c._f);delete c._f}}));
+// ---- huisstijl ----
+const C={navy:'FF0C5588',blue:'FF2272B4',clay:'FFBD4A24',ball:'FFDDF05A',light:'FFEAF2F8',zebra:'FFF6F9FB',grey:'FFE9EDF0',inh:'FF7F9BB0',ink:'FF10202E',mut:'FF5B6C7A',line:'FFC9D4DC',white:'FFFFFFFF'},SC={tennis:C.clay,padel:C.blue};
+const fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}}),ft=(o={})=>({name:'Calibri',size:11,color:{argb:C.ink},...o,...(o.c?{color:{argb:o.c}}:{})}),bd={style:'thin',color:{argb:C.line}},box={top:bd,left:bd,bottom:bd,right:bd};
+const put=(ws,r,k,v,o={})=>{const c=ws.getCell(r,k);if(v!==undefined)c.value=v;c.font=ft({bold:o.b,size:o.s||11,c:o.c,italic:o.i});if(o.f)c.fill=fill(o.f);if(o.box)c.border=box;c.alignment={vertical:'middle',horizontal:o.h||(o.in?'left':undefined),wrapText:o.w,indent:o.in};if(o.n)c.numFmt=o.n;return c};
+const band=(ws,r,a,b,v,f,o={})=>{for(let k=a;k<=b;k++)put(ws,r,k,k===a?v:null,{f,c:C.white,b:1,s:13,in:k===a?1:0,...o});ws.getRow(r).height=o.ht||24};
+const EUR='"€" #,##0',logo=opt.logo?wb.addImage({buffer:opt.logo,extension:'png'}):null;
+function schoon(naam,widths,tab,land=true,hoog=0){let ws=find(naam);if(!ws)ws=wb.addWorksheet(naam);
+ for(const m of Object.values(ws._merges||{}))try{ws.unMergeCells(m.range||m.model&&`${L(m.model.left)}${m.model.top}:${L(m.model.right)}${m.model.bottom}`)}catch{}
+ for(let r=1;r<=ws.rowCount;r++){const R=ws.getRow(r);R.hidden=false;R.height=undefined;R.eachCell({includeEmpty:true},c=>{c.value=null;c.style={}})}
+ for(let k=1;k<=Math.max(ws.columnCount,widths.length,31);k++){const c=ws.getColumn(k);c.hidden=false;c.style={};c.width=widths[k-1]||9}
+ ws.views=[{showGridLines:false,zoomScale:100}];ws.properties.tabColor={argb:tab||C.navy};ws.state='visible';
+ ws.pageSetup={paperSize:9,orientation:land?'landscape':'portrait',fitToPage:true,fitToWidth:1,fitToHeight:hoog,horizontalCentered:true,margins:{left:.4,right:.4,top:.5,bottom:.6,header:.2,footer:.3}};
+ ws.headerFooter={oddFooter:'&L&9TPV Voerendaal, '+titel+'&C&9&A&R&9Pagina &P van &N'};return ws}
+function kop(ws,n,t,sub){for(const r of[1,2])for(let k=1;k<=n;k++)put(ws,r,k,null,{f:C.navy});
+ put(ws,1,1,t,{f:C.navy,c:C.white,b:1,s:20,in:1});put(ws,2,1,sub||'TPV Voerendaal, '+titel,{f:C.navy,c:'FFD5E6F3',s:11,in:1});ws.getRow(1).height=34;ws.getRow(2).height=22;
+ if(logo!=null){let k=n;while(ws.getColumn(k).width<9)k--;const w=ws.getColumn(k).width;ws.addImage(logo,{tl:{nativeCol:k-1,nativeColOff:Math.max(1,Math.round((w*7+5-72)*9525)),nativeRow:0,nativeRowOff:38100},ext:{width:66,height:66}})}}
+// ---- tabbladen Teams ----
+const pos={};
+for(const sp of['padel','tennis']){const ws=schoon('Teams '+sp,[2,29,2,29,2,29,2,29,2],SC[sp],false,1),l=teams.filter(t=>t.sport===sp);kop(ws,9,'Teams '+sp);
+ put(ws,3,2,l.length?`${l.length} teams. De aanvoerder staat vetgedrukt.`:'Nog geen teams aangemeld.',{c:C.mut,i:1});ws.getRow(3).height=22;let r=4;
+ for(const d of Object.keys(DN)){const g=of(sp,d);if(!g.length)continue;band(ws,r,2,8,`${DN[d]} (${g.length})`,C.navy);r+=2;
+  for(let i=0;i<g.length;i+=4){const rij=g.slice(i,i+4),hg=Math.max(6,...rij.map(t=>(t.members||[]).length));
+   rij.forEach((t,j)=>{const k=2+j*2,m=t.members||[],mem=t.captain?[t.captain,...m.filter(x=>x!==t.captain)]:m;
+    put(ws,r,k,t.name,{f:SC[sp],c:C.white,b:1,s:12,in:1});put(ws,r+1,k,[soort(t),kl(t)].filter(Boolean).join(', ')||'Klasse volgt',{f:C.light,c:C.navy,b:1,s:10,in:1});
+    for(let x=0;x<hg;x++){const c=put(ws,r+2+x,k,mem[x]??null,{b:x===0,in:1});c.border={left:bd,right:bd}}
+    const c=put(ws,r+2+hg,k,STAT[t.status]||'',{c:C.mut,i:1,s:9,in:1});c.border={left:bd,right:bd,bottom:bd,top:bd};
+    pos[t.id]=q(ws.name)+'!'+L(k)+(r+2)});
+   ws.getRow(r).height=21;r+=hg+4}}
+ ws.views=[{showGridLines:false,state:'frozen',ySplit:2}]}
+// ---- dagbladen ----
+const FEE={'tennis-di':'G9','tennis-do':'G28','tennis-vr':'G37','tennis-za':'G46','tennis-zo':'G64','padel-vr':'G19','padel-za':'G19','padel-zo':'G19'},ber=wb.worksheets.find(w=>/^Ber comp/i.test(w.name)),lines={};
+const dagen=Object.keys(DN).filter(d=>d!=='di'||of('tennis','di').length+of('padel','di').length);
+const FEEST={'05-06':'Hemelvaart','05-17':'2e Pinksterdag'};
+for(const day of dagen){const oud=find(DN[day]),notes=[];
+ // losse aantekeningen uit het eigen document bewaren (aanvangstijden, sleutel, kantinedienst)
+ if(oud)oud.eachRow((R,r)=>{if(r===1)return;const t=[];let tab=false;R.eachCell((c,k)=>{const v=c.value;if(k>17)return;if(/COUNTIF|SUM\(/i.test(c.formula||'')||v instanceof Date||/^(teams?|organisatie)$/i.test(String(v||'').trim()))tab=true;
+   if(typeof v==='string'&&!/^(tennis|padel|teams thuis|totaal .*|blikken|bijdrage)$/i.test(v.trim())&&!/pinkster|hemelvaart|jaarscompetitie/i.test(v))t.push(v.trim())});
+   if(t.length&&(!tab||/kantine|aanvang|sleutel/i.test(t.join(' '))))notes.push(t.join('  '))});
+ const dates=Object.fromEntries(['tennis','padel'].map(s=>[s,Object.values((comp(s,day)?.dates||[]).reduce((o,x)=>{if(!o[x.d]||x.k==='s')o[x.d]=x;return o},{})).sort((p,q)=>p.k!==q.k?(p.k==='s'?-1:1):p.d<q.d?-1:1)]));
+ const nd=Math.max(1,dates.tennis.length,of('padel',day).length||dates.padel.length?dates.padel.length:0),bl=6+nd,bij=bl+1;
+ const ws=schoon(DN[day],[15,25,19,8,8,...Array(nd).fill(10.5),9,11],C.navy,true,1);kop(ws,bij,DN[day]);let r=4;lines[day]={};const uitwijk=[];
+ for(const sp of['tennis','padel']){const l=of(sp,day),ds=dates[sp];if(!ds.length&&!l.length)continue;
+  band(ws,r,1,bij,SP[sp],SC[sp]);r++;
+  ds.forEach((x,i)=>{const f=FEEST[x.d.slice(5)];if(f)put(ws,r,6+i,f,{c:C.clay,i:1,s:8,h:'center',w:1})});ws.getRow(r).height=ds.some(x=>FEEST[x.d.slice(5)])?24:6;r++;
+  ['Team','Aanvoerder','Competitie','Klasse','Afd.'].forEach((x,i)=>put(ws,r,i+1,x,{f:C.navy,c:C.white,b:1,box:1,h:i>2?'center':undefined}));
+  for(let i=0;i<nd;i++){const x=ds[i];put(ws,r,6+i,x?utc(x.d):null,{f:x&&x.k==='i'?C.inh:C.navy,c:C.white,b:1,box:1,h:'center',w:1,n:'[$-413]ddd d mmm'})}
+  put(ws,r,bl,'Blikken',{f:C.navy,c:C.white,b:1,box:1,h:'center'});put(ws,r,bij,'Bijdrage',{f:C.navy,c:C.white,b:1,box:1,h:'center'});ws.getRow(r).height=32;r++;
+  const a=r,fr=FEE[sp+'-'+day],bv=ber&&fr?ber.getCell(fr).value:null,fv=Number(bv?.result??bv),fee=+comp(sp,day)?.fee||0;
+  l.forEach((t,i)=>{const z=i%2?C.zebra:C.white,o={f:z,box:1};put(ws,r,1,'Voerendaal '+(i+1),{...o,b:1});put(ws,r,2,t.captain?F(pos[t.id],t.captain):t.name,o);put(ws,r,3,soort(t)||SP[sp],o);put(ws,r,4,t.klasse?(+t.klasse||t.klasse):null,{...o,h:'center'});put(ws,r,5,t.afd?(+t.afd||t.afd):null,{...o,h:'center'});
+   let th=0;for(let j=0;j<nd;j++){const x=ds[j],v=x&&t.games?.[x.d]||null,k=v==='thuis'&&t.loc?.[x.d]==='klimmen';if(v==='thuis')th++;if(k)uitwijk.push([t,x.d]);
+    put(ws,r,6+j,v,{box:1,h:'center',b:v==='thuis',f:k?C.clay:v==='thuis'?C.ball:!x||speelt(t,x.d)?z:C.grey,c:k?C.white:v==='thuis'?C.ink:C.mut})}
+   put(ws,r,bl,F(`COUNTIF(F${r}:${L(5+nd)}${r},"thuis")*${t.tins??2}`,th*(t.tins??2)),{...o,h:'center'});put(ws,r,bij,ber&&fr&&fv===fee?F(q(ber.name)+'!'+fr,fee):fee,{...o,h:'right',n:EUR});ws.getRow(r).height=20;r++});
+  if(!l.length){for(let k=1;k<=bij;k++)put(ws,r,k,k===1?'Nog geen teams aangemeld':null,{c:C.mut,i:1,f:C.zebra});ws.getRow(r).height=20;r++}
+  const e=r-1;for(let k=1;k<=bij;k++)put(ws,r,k,k===1?'Teams thuis':null,{f:C.light,b:1,c:C.navy,box:1,h:k>5?'center':undefined});
+  if(l.length){ds.forEach((x,i)=>ws.getCell(r,6+i).value=F(`COUNTIF(${L(6+i)}${a}:${L(6+i)}${e},"thuis")`,0));ws.getCell(r,bl).value=F(`SUM(${L(bl)}${a}:${L(bl)}${e})`,0);const c=ws.getCell(r,bij);c.value=F(`SUM(${L(bij)}${a}:${L(bij)}${e})`,0);c.numFmt=EUR;c.alignment={horizontal:'right',vertical:'middle'}}
+  ws.getRow(r).height=21;lines[day][sp]={ws,a,l,bl:L(bl),bij:L(bij),tot:r};r+=3}
+ const leg=[[C.ball,'Thuis'],[C.clay,'Thuis, op een ander park'],[C.inh,'Inhaaldag'],[C.grey,'Dit team speelt dan niet']];leg.forEach(([f,t],i)=>{put(ws,r,1,null,{f,box:1});put(ws,r,2,t,{c:C.mut,s:10,in:1});r++});r++;
+ if(uitwijk.length){band(ws,r,1,4,'Thuiswedstrijden op een ander park',C.clay,{s:12});r++;uitwijk.sort((p,q)=>p[1]<q[1]?-1:1).forEach(([t,d])=>{put(ws,r,1,utc(d),{box:1,n:'[$-413]d mmmm',h:'left'});put(ws,r,2,t.captain||t.name,{box:1});put(ws,r,3,'TV Klimmen',{box:1});r++});r++}
+ if(notes.length){band(ws,r,1,bij,'Organisatie en kantinedienst',C.navy,{s:12});r++;for(const n of notes){for(let k=1;k<=bij;k++)put(ws,r,k,k===1?n:null,{f:C.light,in:k===1?1:0});ws.getRow(r).height=19;r++}}
+ ws.views=[{showGridLines:false,state:'frozen',xSplit:2,ySplit:2}]}
+// ---- Competitiebijdragen ----
+{const ws=schoon('Competitiebijdragen',[11,16,27,22,13,11,12,12],C.navy,false);kop(ws,8,'Competitiebijdragen');let r=4;const sub=[];
+ for(const day of dagen)for(const sp of['tennis','padel']){const x=lines[day][sp];if(!x?.l.length)continue;band(ws,r,1,8,`${DN[day]} ${sp}`,SC[sp],{s:12});r++;
+  ['Sport','Team','Aanvoerder','Competitie','Bijdrage','Blikken','Betaald','Ballen'].forEach((v,i)=>put(ws,r,i+1,v,{f:C.navy,c:C.white,b:1,box:1,h:i>5?'center':i>3?'right':undefined}));r++;const a=r,P=q(x.ws.name)+'!';
+  x.l.forEach((t,i)=>{const o={box:1,f:i%2?C.zebra:C.white},y=x.a+i;put(ws,r,1,SP[sp],o);put(ws,r,2,F(P+'A'+y,''),{...o,b:1});put(ws,r,3,F(P+'B'+y,''),o);put(ws,r,4,F(P+'C'+y,''),o);put(ws,r,5,F(P+x.bij+y,0),{...o,h:'right',n:EUR});put(ws,r,6,F(P+x.bl+y,0),{...o,h:'right'});put(ws,r,7,t.betaald?'ja':'open',{...o,h:'center',c:t.betaald?C.ink:C.clay,b:!t.betaald});put(ws,r,8,t.ballen?'opgehaald':'open',{...o,h:'center',c:C.mut});r++});
+  for(let k=1;k<=8;k++)put(ws,r,k,k===1?'Subtotaal':null,{f:C.light,b:1,c:C.navy,box:1,h:k>4?'right':undefined,n:k===5?EUR:undefined});ws.getCell(r,5).value=F(`SUM(E${a}:E${r-1})`,0);ws.getCell(r,6).value=F(`SUM(F${a}:F${r-1})`,0);sub.push(r);r+=2}
+ band(ws,r,1,8,'Totaal',C.navy);if(sub.length)for(const[k,n]of[['E',EUR],['F','0']]){const c=ws.getCell(k+r);c.value=F(sub.map(x=>k+x).join('+'),0);c.numFmt=n;c.alignment={horizontal:'right',vertical:'middle'}}
+ ws.views=[{showGridLines:false,state:'frozen',ySplit:2}]}
+// ---- Tins+ geld ----
+{const ws=schoon('Tins+ geld',[17,14,14,14,16,15],C.navy,false);kop(ws,6,'Blikken en geld');let r=4;['Dag','Blikken tennis','Blikken padel','Totaal blikken','Dozen van 12','Bijdragen'].forEach((v,i)=>put(ws,r,i+1,v,{f:C.navy,c:C.white,b:1,box:1,h:i?'right':undefined}));ws.getRow(r).height=22;r++;const a=r;
+ dagen.forEach((d,i)=>{const o={box:1,f:i%2?C.zebra:C.white,h:'right'},x=lines[d],P=q(DN[d])+'!',c=s=>x[s]?.l.length?P+x[s].bl+x[s].tot:null,g=['tennis','padel'].filter(s=>x[s]?.l.length).map(s=>P+x[s].bij+x[s].tot);
+  put(ws,r,1,DN[d],{...o,h:undefined,b:1});put(ws,r,2,c('tennis')?F(c('tennis'),0):0,o);put(ws,r,3,c('padel')?F(c('padel'),0):0,o);put(ws,r,4,F(`B${r}+C${r}`,0),o);put(ws,r,5,F(`D${r}/12`,0),{...o,n:'0.0'});put(ws,r,6,g.length?F(g.join('+'),0):0,{...o,n:EUR});r++});
+ for(let k=1;k<=6;k++)put(ws,r,k,k===1?'Totaal':F(`SUM(${L(k)}${a}:${L(k)}${r-1})`,0),{f:C.light,b:1,c:C.navy,box:1,h:k>1?'right':undefined,n:k===6?EUR:k===5?'0.0':undefined});lines.tot=r}
+// ---- Wedstrijddagen en banenschema ----
+const D=opt.dagen||[];if(D.length){const ws=schoon('Wedstrijddagen',[22,30,22,30,22,22,22,30],C.ball);kop(ws,8,'Wedstrijddagen en kantinedienst');['Datum','Tennis thuis','Op ander park','Padel thuis','Kantine opent','Ondersteunt','Sluit af','Opmerking'].forEach((v,i)=>put(ws,4,i+1,v,{f:C.navy,c:C.white,b:1,box:1}));ws.getRow(4).height=22;
+ D.forEach((x,i)=>{const r=5+i,o={box:1,w:1,f:i%2?C.zebra:C.white},v=[x.tennis,x.klimmen,x.padel];put(ws,r,1,utc(x.d),{...o,b:1,n:'[$-413]dddd d mmmm',h:'left'});v.forEach((l,j)=>put(ws,r,2+j,l.join(', ')||null,o));[x.open,x.steun,x.sluit,x.kantine].forEach((v,j)=>put(ws,r,5+j,v||null,o));ws.getRow(r).height=Math.max(20,16*Math.ceil(Math.max(...v.map(l=>l.join(', ').length/28),(x.kantine||'').length/27,...[x.open,x.steun,x.sluit].map(v=>(v||'').length/19),...[(x.kantine||'').split('\n').length])))});
+ ws.views=[{showGridLines:false,state:'frozen',ySplit:4}]}
+if(opt.plans?.length){const ws=schoon('Banenschema',[30,9,9,9,9,3,9],C.ball,false);kop(ws,7,'Banenschema');let r=4;for(const p of opt.plans){band(ws,r,1,7,`${p.dag}, ${p.sport}`,SC[p.sport],{s:12});r++;put(ws,r,1,'Aanvoerder',{f:C.navy,c:C.white,b:1,box:1});for(let k=2;k<=5;k++)put(ws,r,k,p.vast?(k===2?'Baan':null):'Partij',{f:C.navy,c:C.white,b:1,box:1,h:'center'});r++;
+  p.rows.forEach((x,i)=>{const o={box:1,f:i%2?C.zebra:C.white};put(ws,r,1,x.naam,o);for(let k=0;k<4;k++)put(ws,r,2+k,x.n[k]??null,{...o,h:'center'});r++});put(ws,r,1,p.uitleg,{c:C.mut,i:1,s:9});r+=2}}
+for(const w of wb.worksheets)if(/^banenschema ./i.test(w.name))w.state='hidden';
+// ---- Overzicht ----
+{const ws=schoon('Overzicht',[24,13,13,14,15,27,11,24],C.ball,false,1);kop(ws,8,titel,'TPV Voerendaal, competitieoverzicht'+(opt.datum?', bijgewerkt op '+opt.datum:''));
+ const spelers=new Set(teams.flatMap(t=>(t.members||[]).map(m=>m.toLowerCase()))).size;
+ [['Teams',teams.length,1],['Spelers',spelers,3],['Blikken',F(`'Tins+ geld'!D${lines.tot}`,0),5],['Bijdragen',F(`'Tins+ geld'!F${lines.tot}`,0),7]].forEach(([t,v,k])=>{for(const z of[k,k+1]){put(ws,4,z,null,{f:C.light});put(ws,5,z,null,{f:C.light})}put(ws,4,k,v,{f:C.light,c:C.navy,b:1,s:26,h:'left',in:1,n:t==='Bijdragen'?EUR:'0'});put(ws,5,k,t,{f:C.light,c:C.mut,in:1});ws.mergeCells(4,k,4,k+1);ws.mergeCells(5,k,5,k+1)});ws.getRow(4).height=40;ws.getRow(5).height=20;
+ let r=7;band(ws,r,1,8,'Per competitie',C.navy);r++;['Competitie','Teams','Speeldagen','Blikken','Bijdrage'].forEach((v,i)=>put(ws,r,i+1,v,{f:C.light,c:C.navy,b:1,box:1,h:i?'right':undefined}));r++;const a=r;
+ for(const d of dagen)for(const s of['tennis','padel']){const x=lines[d][s];if(!x?.l.length)continue;const o={box:1,h:'right'},P=q(x.ws.name)+'!';put(ws,r,1,`${DN[d]} ${s}`,{box:1,b:1});put(ws,r,2,x.l.length,o);put(ws,r,3,new Set(x.l.flatMap(t=>(comp(s,d)?.dates||[]).filter(z=>z.k==='s'&&speelt(t,z.d,'s')).map(z=>z.d))).size,o);put(ws,r,4,F(P+x.bl+x.tot,0),o);put(ws,r,5,F(P+x.bij+x.tot,0),{...o,n:EUR});r++}
+ for(let k=1;k<=5;k++)put(ws,r,k,k===1?'Totaal':k===3?null:r>a?F(`SUM(${L(k)}${a}:${L(k)}${r-1})`,0):0,{f:C.light,b:1,c:C.navy,box:1,h:k>1?'right':undefined,n:k===5?EUR:undefined});r+=2;
+ band(ws,r,1,8,'Alle teams',C.navy);r++;['Team','Sport','Dag','Soort','Klasse','Aanvoerder','Spelers','Status'].forEach((v,i)=>put(ws,r,i+1,v,{f:C.light,c:C.navy,b:1,box:1,h:i===6?'center':undefined}));r++;
+ let i=0;for(const d of dagen)for(const s of['tennis','padel'])for(const t of of(s,d)){const o={box:1,f:i++%2?C.zebra:C.white};[t.name,SP[s],DN[d],soort(t),kl(t)||'Volgt',t.captain,(t.members||[]).length,STAT[t.status]||''].forEach((v,j)=>put(ws,r,j+1,v||null,{...o,b:!j,h:j===6?'center':undefined,c:j===1?SC[s]:undefined}));ws.getRow(r).height=19;r++}
+ ws.views=[{showGridLines:false,state:'frozen',ySplit:2}]}
+const orde=['Overzicht','Teams tennis','Teams padel',...dagen.map(d=>DN[d]),'Wedstrijddagen','Banenschema','Competitiebijdragen','Tins+ geld'].map(find).filter(Boolean);[...orde,...wb.worksheets.filter(w=>!orde.includes(w))].forEach((w,i)=>w.orderNo=i);wb.views=[{x:0,y:0,width:20000,height:14000,firstSheet:0,activeTab:0,visibility:'visible'}];
+// ---- uitkomsten bijwerken, ook voor voorbeeldweergaven die niet rekenen ----
+const memo=new Map;const val=(w,a)=>{const c=w.getCell(a);if(!c.formula){const v=c.value;return v&&typeof v==='object'&&!(v instanceof Date)?(v.richText?v.richText.map(x=>x.text).join(''):v.result??null):v}const k=w.name+'!'+c.address;if(memo.has(k))return memo.get(k);memo.set(k,0);let v;try{v=calc(w,c.formula)}catch{v=c.result}memo.set(k,v);return v};
+function calc(w,f){let i=0;const ws=()=>{while(f[i]===' ')i++},num=v=>typeof v==='number'?v:v==null||v===''?0:NaN;
+ const ref=()=>{const m=/^(?:('[^']+'|[A-Za-z_]\w*)!)?\$?([A-Z]{1,2})\$?(\d+)(?::\$?([A-Z]{1,2})\$?(\d+))?/.exec(f.slice(i));if(!m)throw 0;i+=m[0].length;const s=m[1]?wb.getWorksheet(m[1].replace(/'/g,'')):w;if(!s)throw 0;if(!m[4])return{one:val(s,m[2]+m[3])};const o=[];for(let r=+m[3];r<=+m[5];r++)for(let k=N(m[2]);k<=N(m[4]);k++)o.push(val(s,L(k)+r));return{all:o}};
+ const atom=()=>{ws();if(f[i]==='('){i++;const v=ex();ws();i++;return v}if(f[i]==='-'){i++;return-num(atom())}let m=/^\d+(\.\d+)?/.exec(f.slice(i));if(m){i+=m[0].length;return+m[0]}
+  m=/^(SUM|COUNTIF)\(/i.exec(f.slice(i));if(m){i+=m[0].length;const a=[];if(/^C/i.test(m[1])){const r=ref();ws();if(!/[,;]/.test(f[i++]))throw 0;const s=/^\s*"([^"]*)"\)/.exec(f.slice(i));if(!s)throw 0;i+=s[0].length;return r.all.filter(x=>String(x??'').toLowerCase()===s[1].toLowerCase()).length}
+   for(;;){ws();const j=i;let r;try{r=ref();ws();if(!/[,)]/.test(f[i]))throw 0}catch{i=j;r={one:ex()}}a.push(...(r.all||[r.one]));ws();if(f[i++]===')')break}return a.reduce((s,x)=>s+(typeof x==='number'?x:0),0)}
+  const r=ref();if(r.all)throw 0;return r.one};
+ const te=()=>{let v=atom();for(ws();f[i]==='*'||f[i]==='/';ws()){const o=f[i++],b=num(atom());v=o==='*'?num(v)*b:num(v)/b}return v};
+ const ex=()=>{let v=te();for(ws();f[i]==='+'||f[i]==='-';ws()){const o=f[i++],b=num(te());v=o==='+'?num(v)+b:num(v)-b}return v};
+ const v=ex();ws();if(i<f.length||Number.isNaN(v))throw 0;return v}
+for(const w of wb.worksheets)w.eachRow(r=>r.eachCell(c=>{if(c.formula){const v=val(w,c.address);c.value=F(c.formula,v??0)}}));
+wb.calcProperties.fullCalcOnLoad=true;
+return{data:await wb.xlsx.writeBuffer(),warn}}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const DAG={di:'Dinsdag',do:'Donderdag',vr:'Vrijdag',za:'Zaterdag',zo:'Zondag'},ORD=Object.keys(DAG);
+const ST=[['aangemeld','Aangemeld per mail'],['ingeschreven','Ingeschreven bij KNLTB'],['ingedeeld','Indeling bekend']],STL=Object.fromEntries(ST);
+const TABS=[['overzicht','Overzicht'],['teams','Teams'],['speeldagen','Speeldagen'],['kantine','Kantine'],['kosten','Kosten']];
+const SEIZ={vj27:'Voorjaar 2027',nj27:'Najaar 2027'};
+// Uit de inschrijfbrief voorjaar 2027
+const MAX={vj27:{'tennis-vr-hd':6,'tennis-vr-gd':6,'padel-vr':8,'padel-za':10,'padel-zo':10}},SLUIT={vj27:'2026-12-28'};
+const PD=l=>[['Gemengd','GD',l],['Dames','DD',l],['Heren','HD',l]];
+const AANBOD={'tennis-di':[['Dames Dubbel, ochtend','DD','']],
+'tennis-do':[['Heren Dubbel 50+, ochtend','HD','50+'],['Dames Dubbel, ochtend','DD',''],['Heren Dubbel 17+, avond','HD','17+'],['Dames Dubbel 17+, avond','DD','17+'],['8&9-tennis 17+, avond','8&9 tennis','17+']],
+'tennis-vr':[['Heren Dubbel 17+, avond','HD','17+'],['Heren Dubbel 35+, avond','HD','35+'],['Dames Dubbel 17+, avond','DD','17+'],['Dames Dubbel 35+, avond','DD','35+'],['Gemengd Dubbel 17+, avond','GD','17+'],['Gemengd Dubbel 35+, avond','GD','35+'],['8&9-tennis 17+, avond','8&9 tennis','17+'],['Dames Dubbel 50+, middag','DD middag','50+']],
+'tennis-za':[['Heren Dubbel 17+','HD','17+'],['Heren 17+ (4HE-2HD)','4HE-2HD','17+'],['Heren 17+ (2HE-3HD)','2HE-3HD','17+'],['Heren 35+ (4HE-2HD)','4HE-2HD','35+'],['Heren Dubbel 50+','HD','50+'],['Dames Dubbel 17+','DD','17+'],['Dames Dubbel 35+','DD','35+'],['Dames 17+ (4DE-2DD)','4DE-2DD','17+'],['Dames 17+ (2DE-3DD)','2DE-3DD','17+'],['Gemengd Dubbel 17+','GD','17+'],['Gemengd Dubbel 35+','GD','35+'],['Gemengd 17+','Gemengd','17+']],
+'tennis-zo':[['Heren (4HE-2HD)','4HE-2HD',''],['Heren Dubbel','HD',''],['Heren 35+ (4HE-2HD)','4HE-2HD','35+'],['Dames (4DE-2DD)','4DE-2DD',''],['Dames Dubbel','DD',''],['Gemengd','Gemengd',''],['Gemengd Dubbel','GD',''],['8&9-tennis 17+','8&9 tennis','17+'],['Jeugd Groen','jeugd Groen',''],['Jeugd junioren','jeugd junioren','']],
+'padel-vr':PD('15+'),'padel-za':PD(''),'padel-zo':[...PD(''),['Jeugd Expert, t/m 17 jaar','jeugd Expert','t/m 17'],['Jeugd Experience, t/m 12 jaar','jeugd Experience','t/m 12']]};
+let allT=[],allC=[],allS=[],solo=[];
+const CP=()=>'comps/'+(S.season==='vj27'?'':S.season+'-');
+function pickSeason(){teams=allT.filter(t=>(t.season||'vj27')===S.season);comps=allC.filter(c=>(c.season||'vj27')===S.season).map(c=>({...c,id:c.sport+'-'+c.day}));solo=allS.filter(s=>(s.season||'vj27')===S.season)}
+let db=null,teams=[],comps=[],days={},got={},failed='',S={deel:'teams',season:'vj27',tab:'overzicht',sport:'',status:'',q:'',day:'',past:false,open:null,draft:null};
+const cap=s=>s[0].toUpperCase()+s.slice(1),D=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fmt=(s,o)=>D(s).toLocaleDateString('nl-NL',o||{weekday:'long',day:'numeric',month:'long'});
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ij/g,'y').replace(/\s+/g,' ').trim();
+const euro=n=>'€ '+Number(n||0).toLocaleString('nl-NL');
+const sub=t=>[t.soort,t.leeftijd,t.klasse?t.klasse+'e klasse':t.wens?'wens '+t.wens+'e klasse':''].filter(Boolean).join(' · ');
+const comp=t=>comps.find(c=>c.id===t.sport+'-'+t.day);
+const uniq=a=>[...new Set(a)];
+const homes=t=>uniq((comp(t)?.dates||[]).map(x=>x.d)).filter(d=>t.games?.[d]==='thuis').length;
+// De KNLTB geeft op vrijdagavond (tennis) en in het najaar op zondag andere data per soort team.
+const GR={mid:'50+ middag',gd:'GD en 8&9',hd:'HD en DD',jg:'jeugd',sen:'senioren'};
+const grp=t=>{const s=t.soort||'';if(t.sport!=='tennis')return'';if(t.day==='vr')return/middag/i.test(s)?'mid':/GD|gemengd|8\s?&?\s?9/i.test(s)?'gd':/DD|HD|dames|heren/i.test(s)?'hd':'';if(t.day==='zo')return/jeugd|junior|groen|geel|rood|oranje/i.test(s)?'jg':'sen';return''};
+const MID=['04-09','04-16','04-23','05-07','05-14','05-21','05-28'],MIDI=['04-30','05-06','06-11'];
+const tdates=t=>{const g=grp(t);if(g==='mid'&&S.season==='vj27')return(comp(t)?.dates||[]).filter(x=>[...MID,...MIDI].includes(x.d.slice(5))).map(x=>({...x,g:'',k:MIDI.includes(x.d.slice(5))?'i':'s'}));if(g==='mid')return comp(t)?.dates||[];return(comp(t)?.dates||[]).filter(x=>!x.g||!g||x.g===g)};
+const sorted=()=>[...teams].sort((a,b)=>ORD.indexOf(a.day)-ORD.indexOf(b.day)||(a.sport<b.sport?1:a.sport>b.sport?-1:0)||a.name.localeCompare(b.name,'nl'));
+const allDates=()=>{const m={};for(const c of comps)if(!teams.length||teams.some(t=>comp(t)===c))for(const x of c.dates||[]){(m[x.d]??={d:x.d,comps:[],k:'i'}).comps.push(c);if(x.k==='s')m[x.d].k='s'}return Object.values(m).sort((a,b)=>a.d<b.d?-1:1)};
+const on=(d,sp)=>sorted().filter(t=>(!sp||t.sport===sp)&&tdates(t).some(x=>x.d===d));
+const home=(d,sp)=>on(d,sp).filter(t=>t.games?.[d]==='thuis');
+const PARK={klimmen:['TV Klimmen','K']};
+const klim=(t,d)=>t.games?.[d]==='thuis'&&!!PARK[t.loc?.[d]],park=(t,d)=>klim(t,d)?PARK[t.loc[d]][0]:'',here=(d,sp)=>home(d,sp).filter(t=>!klim(t,d));
+// Op vrijdag passen er 3 tennisteams op het eigen park.
+const MAXTHUIS=3,teVeel=d=>D(d).getDay()===5?Math.max(0,here(d,'tennis').length-MAXTHUIS):0;
+const doubles=()=>{const m={};for(const t of teams)for(const n of new Set(t.members||[])){const k=t.day+'|'+norm(n);(m[k]??={n,day:t.day,ts:[]}).ts.push(t)}const sd=t=>new Set(tdates(t).filter(x=>x.k==='s').map(x=>x.d));
+return Object.values(m).map(x=>{const c={};for(const t of x.ts)for(const d of sd(t))c[d]=(c[d]||0)+1;return{...x,both:Object.keys(c).filter(d=>c[d]>1).sort()}}).filter(x=>x.both.length).sort((a,b)=>ORD.indexOf(a.day)-ORD.indexOf(b.day)||a.n.localeCompare(b.n,'nl'))};
+const TO=$('toast');let tt;function toast(m,undo){const e=TO;($('dlg').open?$('dlg'):document.body).append(e);e.textContent=m;if(undo){const b=document.createElement('button');b.textContent='Ongedaan maken';b.onclick=()=>{undo();e.style.display='none'};e.append(b)}else{const s=document.createElement('span');e.append(s)}e.style.display='flex';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',undo?8000:3000)}
+let chain=Promise.resolve();
+function save(fn,msg,undo){if(!db){toast('Opslaan kan hier niet');return Promise.resolve(false)}return chain=chain.then(fn).then(()=>{if(msg)toast(msg,undo);return true},e=>{console.error(e);toast('Niet opgeslagen. Controleer je verbinding of rechten.');return false})}
+const upd=(p,d,m,u)=>save(()=>db.doc(p).update(d),m,u);
+
+// Zelfde aantal teams als banen: elk team een vaste baan. Anders om en om op partijnummer.
+const BANEN={tennis:5,padel:4};
+function plan(d,s){const h=here(d,s),b=BANEN[s],n=h.length;if(n<3)return null;const vast=n===b;
+return{vast,rows:h.map((t,i)=>({t,n:vast?[i+1]:[0,1,2,3].map(k=>i+1+k*n)})),uitleg:vast?`${n} teams op ${b} banen: elk team speelt de 4 partijen op een eigen baan.`:`${n} teams, 4 partijen per team, ${b} banen. Partij 1 t/m ${b} beginnen op baan 1 t/m ${b}. Daarna gaat de volgende partij naar de eerste vrije baan.`}}
+const row=t=>`<button class="row" data-a="team" data-id="${esc(t.id)}"><span class="ico ${t.sport==='padel'?'padel':''}">${t.sport==='padel'?RACKET:BALL}</span><span><b>${esc(t.name)}</b><small>${cap(esc(t.sport))} · ${esc(sub(t)||'Klasse volgt van KNLTB')}</small><span class="prog" aria-hidden="true">${ST.map((s,i)=>`<i class="${i<=ST.findIndex(z=>z[0]===t.status)?'on':''}"></i>`).join('')}</span></span><span class="tag ${t.status==='ingedeeld'?'ok':''}">${esc(({aangemeld:'Aangemeld',ingeschreven:'Ingeschreven',ingedeeld:'Ingedeeld'})[t.status]||t.status)}</span></button>`;
+const dayRow=x=>{const h=home(x.d).length,n=on(x.d),known=n.some(t=>t.games?.[x.d]);const w=D(x.d);
+return `<button class="row" data-a="day" data-id="${x.d}"><span class="date"><small>${w.toLocaleDateString('nl-NL',{weekday:'short'})}</small>${w.getDate()}<small>${w.toLocaleDateString('nl-NL',{month:'short'})}</small></span><span><b>${known?(h===1?'1 team thuis':h+' teams thuis'):'Indeling nog niet bekend'}</b><small>${[...new Set(x.comps.map(c=>cap(esc(c.sport))))].join(' en ')}${x.k==='i'?' · inhaaldag':''}</small></span>${teVeel(x.d)?'<span class="tag full">Te vol</span>':['tennis','padel'].some(s=>here(x.d,s).length>2)?'<span class="tag home">Banenschema</span>':''}</button>`};
+const BALL='<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#d8ee3f"/><path d="M7 9.5a16 16 0 0 1 0 21M33 9.5a16 16 0 0 0 0 21" fill="none" stroke="#fff" stroke-width="2.6"/></svg>';
+const RHEAD='M0-74C34-74 50-52 50-26 50 6 26 26 12 46L-12 46C-26 26-50 6-50-26-50-52-34-74 0-74Z',HOLES=[[-24,-46],[0,-50],[24,-46],[-34,-24],[-12,-28],[12,-28],[34,-24],[-24,-4],[0,-6],[24,-4],[-10,14],[10,14]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.6"/>`).join('');
+const RACKET=`<svg viewBox="-60 -80 120 180" aria-hidden="true"><path d="${RHEAD}" fill="#fff"/><g fill="#2272b4">${HOLES}</g><rect x="-9" y="44" width="18" height="50" rx="6" fill="#d8ee3f"/></svg>`;
+const ICO={overzicht:'<path d="M3 5h18v14H3zM12 5v14M3 12h5M16 12h5M8 5v14M16 5v14"/>',teams:'<circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c0-4 3-6.5 6.5-6.5s6.500 2.500 6.500 6.500M16 5a3.300 3.300 0 0 1 0 6.200M18 14c2.200.8 3.500 3 3.500 6"/>',speeldagen:'<path d="M4 6h16v14H4zM4 10.500h16M8 3v4M16 3v4M8 15h3"/>',kantine:'<path d="M5 8h11v7a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h2.500a2.500 2.500 0 0 1 0 5H16M8.500 2.500v2.500M12.500 2.500v2.500"/>',kosten:'<path d="M18 6.500A7 7 0 1 0 18 17.500M4 10.500h9M4 13.800h9"/>'};
+const COURT=(()=>{let s=7;const R=()=>(s=s*16807%2147483647)/2147483647,sp=Array.from({length:110},()=>`<ellipse cx="${(R()*356).toFixed()}" cy="${(R()*470).toFixed()}" rx="${(1+R()*2.4).toFixed(1)}" ry="1.2"/>`),bl=Array.from({length:60},()=>{const x=(364+R()*356).toFixed(),y=(R()*470).toFixed();return`M${x} ${y}l3-7`}).join('');
+return `<svg viewBox="0 0 720 470" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="gc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cf5a2e"/><stop offset="1" stop-color="#a83d1b"/></linearGradient><linearGradient id="gt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f7fc3"/><stop offset="1" stop-color="#185f9c"/></linearGradient><radialGradient id="gb" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#eefa72"/><stop offset=".6" stop-color="#d0e632"/><stop offset="1" stop-color="#94ab12"/></radialGradient></defs>
+<rect width="360" height="470" fill="url(#gc)"/><g fill="#7f2b11" opacity=".45">${sp.slice(0,70).join('')}</g><g fill="#f0956c" opacity=".5">${sp.slice(70).join('')}</g><path d="M40 330q90-46 190-22M150 90q60 26 150 6" fill="none" stroke="#e07c50" stroke-width="16" opacity=".32" stroke-linecap="round"/>
+<rect x="360" width="360" height="470" fill="url(#gt)"/><path d="${bl}" stroke="#7fbaf0" stroke-width="1.600" opacity=".4"/>
+<g fill="none" stroke="#fff" stroke-width="6"><path d="M360 34H34V436H360M360 78H34M360 392H34"/><path d="M360 34H686V436H360M642 34V436M360 235H376"/></g>
+<g stroke="#cfe6fa" stroke-width="3" opacity=".75"><path d="M702 16V454M560 16H702M560 454H702" fill="none"/></g><g fill="#0c3a5c"><rect x="696" y="10" width="12" height="12"/><rect x="696" y="448" width="12" height="12"/><rect x="696" y="229" width="12" height="12"/><rect x="554" y="10" width="12" height="12"/><rect x="554" y="448" width="12" height="12"/></g>
+<rect x="364" y="14" width="16" height="446" fill="#0003"/><rect x="354" y="8" width="12" height="454" fill="#12212d"/><path d="M354 8V462M366 8V462" stroke="#fff" stroke-width="3"/><path d="M354 20h12${'m-12 14h12'.repeat(31)}" stroke="#fff" stroke-width="1.500" opacity=".6"/><rect x="354" y="226" width="12" height="18" fill="#fff"/>
+<ellipse cx="102" cy="446" rx="82" ry="22" fill="#5b1c08" opacity=".5"/><circle cx="76" cy="396" r="66" fill="url(#gb)"/><path d="M26 354q58 34 40 107M138 372q-54-2-62-42" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".95"/>
+<g transform="translate(624 372) rotate(38)"><path d="${RHEAD}" transform="translate(12 14) scale(1.150)" fill="#06263f" opacity=".45"/><g transform="scale(1.150)"><rect x="-9" y="40" width="18" height="70" rx="6" fill="#12212d"/><path d="${RHEAD}" fill="#f4f7f9"/><path d="M0-74C34-74 50-52 50-26 50 6 26 26 12 46L0 46Z" fill="#cbd7e0"/><path d="${RHEAD}" fill="none" stroke="#d8ee3f" stroke-width="7"/><g fill="#1a5c94">${HOLES}</g></g></g></svg>`})();
+const TOT={
+teams(){return ORD.map(d=>{const l=sorted().filter(t=>t.day===d);return l.length?`<h2>${DAG[d]} <span class="mut">${l.length} ${l.length===1?'team':'teams'}</span></h2><div class="cards">${l.map(t=>`<button class="card ${t.sport}" data-a="team" data-id="${esc(t.id)}"><span class="ch"><b>${esc(t.name)}</b>${t.sport==='padel'?RACKET:BALL}</span><span class="cs">${esc(sub(t)||'Klasse volgt')}</span><span class="cm">${t.captain?`<b>${esc(t.captain)}</b>`:''}${(t.members||[]).filter(m=>norm(m)!==norm(t.captain)).map(m=>`<span>${esc(m)}</span>`).join('')}</span><span class="cf">${STL[t.status]||''}</span></button>`).join('')}</div>`:''}).join('')},
+schema(){return `<p class="key"><span><i class="g-thuis">T</i> thuis</span><span><i class="g-klim">K</i> Klimmen</span><span><i class="g-uit">U</i> uit</span><span><i class="g-vrij">V</i> vrij</span><span><i class="inh">&nbsp;</i> inhaaldag</span></p>`+ORD.flatMap(d=>['tennis','padel'].map(s=>{const l=teams.filter(t=>t.sport===s&&t.day===d).sort((a,b)=>a.name.localeCompare(b.name,'nl')),c=comps.find(c=>c.id===s+'-'+d);if(!l.length||!c)return'';
+const ds=Object.values((c.dates||[]).filter(x=>l.some(t=>tdates(t).some(y=>y.d===x.d))).reduce((o,x)=>{if(!o[x.d]||x.k==='s')o[x.d]=x;return o},{})).sort((a,b)=>a.d<b.d?-1:1);
+return `<h2>${DAG[d]} ${s}</h2><div class="scroll"><table class="mx ${s}"><thead><tr><th class="name">Team</th>${ds.map(x=>`<th class="${x.k==='i'?'inh':''}"><b>${D(x.d).getDate()}</b>${D(x.d).toLocaleDateString('nl-NL',{month:'short'})}</th>`).join('')}</tr></thead><tbody>${l.map(t=>`<tr><th class="name">${esc(t.name)}<small>${esc(sub(t))}</small></th>${ds.map(x=>{const v=t.games?.[x.d],k=klim(t,x.d),sp=tdates(t).some(y=>y.d===x.d);return `<td class="${sp?'':'nee'}">${v?`<i class="g-${k?'klim':esc(v)}" title="${esc(k?park(t,x.d):v)}">${k?PARK[t.loc[x.d]][1]:esc(v[0].toUpperCase())}</i>`:''}</td>`}).join('')}</tr>`).join('')}</tbody><tfoot><tr><th class="name">Teams thuis</th>${ds.map(x=>`<td>${home(x.d,s).filter(t=>t.day===d).length||''}</td>`).join('')}</tr></tfoot></table></div>`})).join('')},
+dagen(){return dagen().map(x=>{const n=x.tennis.length+x.klimmen.length+x.padel.length+(x.open||x.steun||x.sluit?1:0),R=(l,v)=>v?`<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`:'';return `<button class="row" data-a="day" data-id="${x.d}"><span class="date"><small>${D(x.d).toLocaleDateString('nl-NL',{weekday:'short'})}</small>${D(x.d).getDate()}<small>${D(x.d).toLocaleDateString('nl-NL',{month:'short'})}</small></span><span>${n||x.kantine?`<dl>${R('Tennis',x.tennis.join(', '))}${R('Elders',x.klimmen.join(', '))}${R('Padel',x.padel.join(', '))}${R('Opent',x.open)}${R('Steunt',x.steun)}${R('Sluit af',x.sluit)}${R('Kantine',x.kantine)}</dl>`:'<span class="mut">Indeling nog niet bekend</span>'}</span></button>`}).join('')},
+bijdragen(){let tb=0,tk=0;const r=ORD.flatMap(d=>['tennis','padel'].map(s=>{const l=teams.filter(t=>t.sport===s&&t.day===d).sort((a,b)=>a.name.localeCompare(b.name,'nl')),f=+comps.find(c=>c.id===s+'-'+d)?.fee||0;if(!l.length)return'';const b=l.reduce((n,t)=>n+homes(t)*(t.tins??2),0);tb+=b;tk+=f*l.length;return `<h2>${DAG[d]} ${s}</h2><table><thead><tr><th>Team</th><th>Blikken</th><th>Bijdrage</th></tr></thead><tbody>${l.map(t=>`<tr><td>${esc(t.name)}</td><td>${homes(t)*(t.tins??2)}</td><td>${euro(f)}</td></tr>`).join('')}<tr class="sum"><td>Subtotaal</td><td>${b}</td><td>${euro(f*l.length)}</td></tr></tbody></table>`})).join('');return r+`<p class="big"><span>Totaal</span><span>${tb} blikken</span><b>${euro(tk)}</b></p>`}};
+const V={
+totaal(){const sp=new Set(teams.flatMap(t=>(t.members||[]).map(norm))).size,bl=teams.reduce((n,t)=>n+homes(t)*(t.tins??2),0),g=teams.reduce((n,t)=>n+(+comp(t)?.fee||0),0);
+return `<div class="top"><img src="logo.png" alt=""><h1>Totaaloverzicht<small>${SEIZ[S.season]}</small></h1><button data-a="exp">Excel</button></div><div class="kpi">${[['Teams',teams.length],['Spelers',sp],['Blikken',bl],['Bijdragen',euro(g)]].map(([l,v])=>`<div><b>${v}</b>${l}</div>`).join('')}</div>
+<div class="tabs" role="group" aria-label="Onderdeel">${[['teams','Teams'],['schema','Schema'],['dagen','Dagen'],['bijdragen','Bijdragen']].map(([k,l])=>`<button data-a="deel" data-id="${k}" aria-pressed="${S.deel===k}">${l}</button>`).join('')}</div>${teams.length?TOT[S.deel]():'<p>Er zijn nog geen teams in dit seizoen.</p>'}`},
+overzicht(){const n=s=>teams.filter(t=>t.sport===s).length,today=iso(new Date()),next=allDates().filter(x=>x.d>=today).slice(0,3),db2=doubles();
+return `<div class="hero"><div class="id"><img src="logo.png" alt="TPV Voerendaal"><div><h1>${S.season==='vj27'?'Voorjaars':'Najaars'}&shy;competitie 2027</h1><p>Tennis en padel in Voerendaal</p></div></div><div class="court">${COURT}<button data-a="sport" data-id="tennis"><span class="lab">Tennisteams</span><span class="num">${n('tennis')}</span></button><button data-a="sport" data-id="padel"><span class="lab">Padelteams</span><span class="num">${n('padel')}</span></button></div><div class="sz" role="group" aria-label="Seizoen">${Object.entries(SEIZ).map(([k,l])=>`<button data-a="season" data-id="${k}" aria-pressed="${S.season===k}">${l}</button>`).join('')}</div></div>
+<div class="acts two" style="display:grid;gap:8px"><button class="pri" data-a="new">Team inschrijven</button><button data-a="mail">Inschrijven uit mail</button><button data-a="tab" data-id="totaal">Totaaloverzicht</button><button data-a="exp">Exporteren naar Excel</button></div>
+${(()=>{const s=SLUIT[S.season];if(!s)return'';const n=Math.round((D(s)-D(today))/864e5);return`<p class="dl">${n>0?`<b>Aanmelden kan nog ${n===1?'vandaag':n+' dagen'}.</b> Leden schrijven zich in vóór ${fmt(s,{day:'numeric',month:'long',year:'numeric'})}.`:`<b>De aanmelding is gesloten</b> op ${fmt(s,{day:'numeric',month:'long',year:'numeric'})}.`}</p>`})()}<h2>Hoe ver zijn de teams?</h2><div class="steps">${ST.map(([k,l])=>{const c=teams.filter(t=>t.status===k).length;return `<button data-a="status" data-id="${k}"><b>${c}</b>${({aangemeld:'Aangemeld per mail',ingeschreven:'Bij KNLTB ingevoerd',ingedeeld:'Indeling bekend'})[k]}</button>`}).join('')}</div>
+${MAX[S.season]?`<h2>Beschikbare plekken</h2>${Object.entries(MAX[S.season]).map(([k,m])=>{const[s,d,g]=k.split('-'),c=teams.filter(t=>t.sport===s&&t.day===d&&(!g||grp(t)===g)).length;return`<div class="cap"><div><span>${DAG[d]} ${s}${g?', '+GR[g]:''}</span><b class="${c>m?'warn':''}">${c} van ${m}</b></div><span class="cb"><i class="${s}" style="width:${Math.min(100,c/m*100)}%"></i></span>${c>m?`<p class="warn">${c-m} te veel. ${s==='tennis'?'Uitwijken naar een ander park of loten.':'Er moet geloot worden.'}</p>`:''}</div>`}).join('')}${(z=>z.length?`<p class="warn">${z.map(t=>esc(t.name)).join(', ')}: vul bij Soort HD, DD, GD of 8&amp;9 in, dan telt het team mee.</p>`:'')(teams.filter(t=>t.sport==='tennis'&&t.day==='vr'&&!grp(t)))}`:''}
+<h2>Eerstvolgende speeldagen</h2>${next.map(dayRow).join('')||'<p class="mut">Geen speeldagen gepland.</p>'}
+<h2>Dubbele spelers</h2>${db2.length?`<p>${db2.length===1?'1 speler staat':db2.length+' spelers staan'} in twee teams die op dezelfde datum kunnen spelen.</p>${ORD.map(d=>{const l=db2.filter(x=>x.day===d);return l.length?`<details><summary>${DAG[d]} (${l.length})</summary>${l.map(x=>`<p><b>${esc(x.n)}</b><br><span class="mut">${x.ts.map(t=>esc(t.name+' '+[t.soort,t.leeftijd].filter(Boolean).join(' ')+' '+t.sport)).join(', ')}<br>Samenvallend: ${x.both.map(d=>fmt(d,{day:'numeric',month:'short'})).join(', ')}</span></p>`).join('')}</details>`:''}).join('')}`:'<p class="mut">Niemand staat in twee teams die op dezelfde datum spelen.</p>'}`},
+teams(){return `<div class="top"><img src="logo.png" alt=""><h1>Teams<small>${SEIZ[S.season]}</small></h1><button class="pri" data-a="new">Team inschrijven</button></div>
+<input id="q" type="search" placeholder="Zoek team of speler" aria-label="Zoek team of speler" value="${esc(S.q)}">
+<div class="chips">${[['','Alles'],['tennis','Tennis'],['padel','Padel']].map(([k,l])=>`<button data-a="fsport" data-id="${k}" aria-pressed="${S.sport===k}">${l}</button>`).join('')}${ORD.filter(d=>teams.some(t=>t.day===d)).map(d=>`<button data-a="fday" data-id="${d}" aria-pressed="${S.day===d}">${DAG[d]}</button>`).join('')}</div>
+<select id="fst" aria-label="Filter op status"><option value="">Alle statussen</option>${ST.map(([k,l])=>`<option value="${k}" ${S.status===k?'selected':''}>${l}</option>`).join('')}</select><div id="list">${tlist()}</div><h2>Mailadressen aanvoerders</h2>${(z=>z.length?`<p>${teams.length-z.length} van ${teams.length} teams hebben een mailadres. Nog aanvullen: ${z.map(t=>esc(tnaam(t))).join(', ')}.</p>`:'<p>Alle teams hebben een mailadres.</p>')(sorted().filter(t=>!t.mail))}<div class="acts"><button data-a="allmail">Kopieer alle adressen</button><button data-a="allmail" data-id="tennis">Alleen tennis</button><button data-a="allmail" data-id="padel">Alleen padel</button></div>
+<h2>Losse spelers</h2><p class="mut">Leden die zich zonder team hebben aangemeld.</p>${solo.map(s=>`<button class="row" data-a="solo" data-id="${esc(s.id)}"><span class="ico ${s.sport==='padel'?'padel':''}">${s.sport==='padel'?RACKET:BALL}</span><span><b>${esc(s.name)}</b><small>${cap(esc(s.sport))}${s.day?' · '+DAG[s.day]:''}${s.note?' · '+esc(s.note):''}</small></span></button>`).join('')||'<p>Niemand op dit moment.</p>'}<div class="acts"><button data-a="newsolo">Losse speler toevoegen</button></div>`},
+speeldagen(){const today=iso(new Date()),a=allDates(),p=a.filter(x=>x.d<today),l=S.past?a:a.filter(x=>x.d>=today);let m='';
+return `<div class="top"><img src="logo.png" alt=""><h1>Speeldagen<small>${SEIZ[S.season]}</small></h1><button data-a="dates">Wijzig data</button></div>${p.length?`<button class="txt" data-a="past">${S.past?'Verberg':'Toon'} gespeelde dagen (${p.length})</button>`:''}${l.map(x=>{const mm=fmt(x.d,{month:'long',year:'numeric'}),h=mm!==m?`<h2>${cap(mm)}</h2>`:'';m=mm;return h+dayRow(x)}).join('')||'<p class="mut">Voeg de speeldata toe zodra de KNLTB ze bekendmaakt.</p>'}`},
+kantine(){const l=allDates().filter(x=>hier(x.d).length||dienst(x.d).length),c=telling(),mx=Math.max(1,...Object.values(c)),leeg=l.filter(x=>hier(x.d).length&&rollen(x.d).filter(([k])=>wie(x.d,k)).length<Math.min(rollen(x.d).length,hier(x.d).length)).length,tl=sorted().filter(t=>l.some(x=>hier(x.d).includes(t))||c[t.id]).sort((a,b)=>(c[b.id]||0)-(c[a.id]||0));
+return `<div class="top"><img src="logo.png" alt=""><h1>Kantine<small>${SEIZ[S.season]}</small></h1></div>${l.length?`<p>Per speeldag opent een team, een team ondersteunt en een team sluit af. Alleen teams die op het eigen park spelen doen mee. ${REGEL}</p><div class="acts">${leeg?`<button class="pri" data-a="verdeel">Eerlijk verdelen (${leeg} ${leeg===1?'dag':'dagen'} open)</button>`:''}<button data-a="copykan">Kopieer voor WhatsApp</button></div>
+<h2>Schema</h2>${l.map(x=>`<button class="row" data-a="day" data-id="${x.d}"><span class="date"><small>${D(x.d).toLocaleDateString('nl-NL',{weekday:'short'})}</small>${D(x.d).getDate()}<small>${D(x.d).toLocaleDateString('nl-NL',{month:'short'})}</small></span><span><dl class="kan">${ROL.filter(([k])=>rollen(x.d).some(z=>z[0]===k)||wie(x.d,k)).map(([k,n])=>{const t=wie(x.d,k),fout=t&&!hier(x.d).includes(t);return`<div><dt>${n}</dt><dd class="${fout?'warn':t?'':'mut'}">${t?esc(tnaam(t))+(fout?' speelt niet thuis':''):'nog open'}</dd></div>`}).join('')}</dl></span></button>`).join('')}
+<h2>Aantal diensten per team</h2>${tl.map(t=>`<div class="cap"><div><span>${esc(tnaam(t))} <span class="mut">${t.sport}</span></span><b>${c[t.id]||0}</b></div><span class="cb"><i class="${t.sport}" style="width:${(c[t.id]||0)/mx*100}%"></i></span></div>`).join('')}`:'<h2>Nog geen thuiswedstrijden</h2><p>Zodra je bij Speeldagen invult wie er thuis speelt, verdeelt de app hier de kantinediensten. Een team opent, een team ondersteunt en een team sluit af.</p><button data-a="tab" data-id="speeldagen">Naar Speeldagen</button>'}`},
+kosten(){const r=comps.filter(c=>teams.some(t=>comp(t)===c)).sort((a,b)=>ORD.indexOf(a.day)-ORD.indexOf(b.day)||(a.sport<b.sport?1:-1)).map(c=>{const l=teams.filter(t=>comp(t)===c);return{c,n:l.length,b:l.reduce((s,t)=>s+homes(t)*(t.tins??2),0),e:l.length*(+c.fee||0)}}),T=k=>r.reduce((s,x)=>s+x[k],0);
+return `<div class="top"><img src="logo.png" alt=""><h1>Kosten en blikken<small>${SEIZ[S.season]}</small></h1></div><table><thead><tr><th>Competitie</th><th>Teams</th><th>Blikken</th><th>Bijdrage</th></tr></thead><tbody>${r.map(x=>`<tr><td>${DAG[x.c.day]} ${esc(x.c.sport)}</td><td>${x.n}</td><td>${x.b}</td><td>${euro(x.e)}</td></tr>`).join('')}<tr><th>Totaal</th><th>${T('n')}</th><th>${T('b')}</th><th>${euro(T('e'))}</th></tr></tbody></table>
+<p class="mut" style="margin-top:12px">Blikken tellen mee zodra thuiswedstrijden zijn ingevuld. Het aantal per thuiswedstrijd stel je per team in.</p>
+<h2>Betaald en ballen opgehaald</h2><p class="mut">${teams.filter(t=>t.betaald).length} van ${teams.length} teams betaald, ${teams.filter(t=>t.ballen).length} keer ballen opgehaald.</p>${sorted().map(t=>`<div class="line"><span><b>${esc(tnaam(t))}</b><br><span class="mut">${DAG[t.day]} ${t.sport}, ${euro(comp(t)?.fee)}</span></span><span class="vk"><button data-a="vink" data-k="betaald" data-id="${esc(t.id)}" aria-pressed="${!!t.betaald}">Betaald</button><button data-a="vink" data-k="ballen" data-id="${esc(t.id)}" aria-pressed="${!!t.ballen}">Ballen</button></span></div>`).join('')}
+<h2>Gegevens voor de aanvoerders</h2><p class="mut">Deze komen in het bericht per team.</p><div class="two"><div><label for="i-betaal">Betalen vóór</label><input type="date" id="i-betaal" data-info="betaal" value="${esc(info().betaal)}"></div><div></div><div><label for="i-ballen">Ballen ophalen op</label><input type="date" id="i-ballen" data-info="ballen" value="${esc(info().ballen)}"></div><div><label for="i-tijd">Tijd</label><input id="i-tijd" data-info="tijd" placeholder="19.30" value="${esc(info().tijd)}"></div></div><label for="i-rek">Rekeningnummer van de vereniging</label><input id="i-rek" data-info="rek" value="${esc(info().rek)}">
+<h2>Bijdrage per team</h2><p class="mut">${S.season==='vj27'?'Overgenomen uit de berekening van 2026.':'Overgenomen uit de brief van najaar 2026.'}</p>${r.map(x=>`<div class="line"><label for="fee-${esc(x.c.id)}" style="margin:0">${DAG[x.c.day]} ${esc(x.c.sport)}</label><input id="fee-${esc(x.c.id)}" data-fee="${esc(x.c.id)}" inputmode="decimal" style="width:100px;text-align:right" value="${esc(x.c.fee)}"></div>`).join('')}`}};
+function tlist(){const q=norm(S.q),l=sorted().filter(t=>(!S.sport||t.sport===S.sport)&&(!S.day||t.day===S.day)&&(!S.status||t.status===S.status)&&(!q||norm([t.name,...(t.members||[])].join(' ')).includes(q)));let d='';
+return `<p class="mut" style="margin-top:12px">${l.length} van ${teams.length} teams</p>`+(l.map(t=>{const h=t.day!==d?`<h2>${DAG[t.day]||''}</h2>`:'';d=t.day;return h+row(t)}).join('')||'<p>Geen teams gevonden. Pas je zoekopdracht of filter aan.</p>')}
+const ready=()=>got.teams&&got.comps&&got.days&&got.solo;
+function render(){$('nav').innerHTML=TABS.map(([k,l])=>`<button data-a="tab" data-id="${k}" ${S.tab===k||(k==='overzicht'&&S.tab==='totaal')?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>${l}</button>`).join('');
+if(failed){$('app').innerHTML=`<div class="top"><img src="logo.png" alt=""><h1>TPV Voerendaal</h1></div><p>${esc(failed)}</p>`;return}
+if(!ready())return;
+const f=document.activeElement;if(f&&$('app').contains(f)&&f.matches('input')){if(f.id==='q')$('list').innerHTML=tlist();return}
+$('app').innerHTML=V[S.tab]()}
+function sheet(title,html){const d=$('dlg');d.innerHTML=`<div class="sh"><h2 id="dt" style="margin:0">${esc(title)}</h2><button data-a="close">Sluiten</button></div><div class="sb">${html}</div>`;if(d.open)d.append(TO);if(!d.open)d.showModal()}
+const seg=(t,d)=>`<span class="gm"><span class="seg">${[['thuis','Thuis'],['uit','Uit'],['vrij','Vrij']].map(([k,l])=>`<button class="${k==='thuis'?'home':''}" data-a="game" data-id="${esc(t.id)}" data-d="${d}" data-v="${k}" aria-pressed="${t.games?.[d]===k}" aria-label="${esc(t.name)} ${l}">${l}</button>`).join('')}</span>${t.sport==='tennis'&&t.games?.[d]==='thuis'?`<select class="kl ${klim(t,d)?'weg':''}" data-loc="${esc(t.id)}" data-d="${d}" aria-label="Park voor ${esc(t.name)}"><option value="">Eigen park</option>${Object.entries(PARK).map(([k,[n]])=>`<option value="${k}" ${t.loc?.[d]===k?'selected':''}>${n}</option>`).join('')}</select>`:''}</span>`;
+function draw(){const o=S.open;if(!o)return;const y=$('dlg').scrollTop;
+if(o.k==='team'){const t=teams.find(x=>x.id===o.id);if(!t)return close();if(document.activeElement?.dataset?.ind)return;const i=ST.findIndex(s=>s[0]===t.status),nx=ST[i+1];
+sheet(t.name,`<p><b>${cap(esc(t.sport))} op ${DAG[t.day]?.toLowerCase()}</b><br>${esc(sub(t)||'Klasse volgt van KNLTB')}${t.afd?' · afdeling '+esc(t.afd):''}</p>
+<label for="tst">Status</label><select id="tst" data-id="${esc(t.id)}">${ST.map(([k,l])=>`<option value="${k}" ${k===t.status?'selected':''}>${l}</option>`).join('')}</select>
+<div class="acts">${nx?`<button class="pri" data-a="next" data-id="${esc(t.id)}" data-v="${nx[0]}">Zet op: ${nx[1]}</button>`:''}<button data-a="copyteam" data-id="${esc(t.id)}">Kopieer voor KNLTB</button></div>
+<p style="margin-top:16px">${t.mail?`Mail aanvoerder: <b style="overflow-wrap:anywhere">${esc(t.mail)}</b>`:'<span class="warn">Mailadres van de aanvoerder ontbreekt nog.</span>'}</p>
+<h2>Indeling KNLTB</h2><p class="mut">${t.wens?`Wens van het team: ${esc(t.wens)}e klasse. `:''}De KNLTB bepaalt de klasse. Vul die in zodra de indeling bekend is.</p><div class="two"><div><label for="kk">Klasse</label><input id="kk" data-ind="klasse" data-id="${esc(t.id)}" inputmode="numeric" value="${esc(t.klasse)}"></div><div><label for="ka">Afdeling</label><input id="ka" data-ind="afd" data-id="${esc(t.id)}" value="${esc(t.afd)}"></div></div>
+<h2>Spelers (${(t.members||[]).length})</h2>${(t.members||[]).length<4?'<p class="warn">Minder dan 4 spelers. Te weinig voor een team.</p>':(t.members||[]).length<6?'<p class="mut">TPV adviseert minimaal 6 spelers per team.</p>':''}${(t.members||[]).map(m=>`<div class="line"><span>${esc(m)}</span>${norm(m)===norm(t.captain)?'<span class="tag">Aanvoerder</span>':''}</div>`).join('')||'<p class="mut">Nog geen spelers.</p>'}
+${t.note?`<h2>Notitie</h2><p style="white-space:pre-wrap">${esc(t.note)}</p>`:''}
+<h2>Wedstrijden</h2>${t.sport==='tennis'&&t.day==='vr'&&!grp(t)?'<p class="mut">Vul bij Soort HD, DD, GD of 8&amp;9 in. Dan toont de app alleen de vrijdagen van dat soort team.</p>':''}${tdates(t).map(x=>`<div class="line"><span>${fmt(x.d,{weekday:'short',day:'numeric',month:'short'})}${x.k==='i'?'<br><span class="mut">inhaaldag</span>':''}</span>${seg(t,x.d)}</div>`).join('')||'<p class="mut">Nog geen speeldata voor deze competitie.</p>'}
+<div class="acts"><button class="pri" data-a="bericht" data-id="${esc(t.id)}">Bericht aan aanvoerder</button><button data-a="edit" data-id="${esc(t.id)}">Team wijzigen</button><button class="warn" data-a="del" data-id="${esc(t.id)}">Verwijderen</button></div>`)}
+if(o.k==='day'){const f=document.activeElement;if(f&&f.id==='kd')return;const d=o.id,l=on(d);
+const pl=['tennis','padel'].map(s=>{const p=plan(d,s);return p?`<h2>Banenschema ${s}</h2><p class="mut">${esc(p.uitleg)}</p><table><thead><tr><th>Team</th><th ${p.vast?'':'colspan="4"'}>${p.vast?'Baan':'Partijnummers'}</th></tr></thead><tbody>${p.rows.map(x=>`<tr><td>${esc(x.t.captain||x.t.name)}</td>${x.n.map(k=>`<td>${k}</td>`).join('')}</tr>`).join('')}</tbody></table>`:''}).join('');
+const kn=home(d).length-here(d).length,th=here(d,'tennis').length;
+sheet(cap(fmt(d)),`<p>${here(d).length} thuis,${kn?` ${kn} op een ander park,`:''} ${l.filter(t=>t.games?.[d]==='uit').length} uit, ${l.filter(t=>!t.games?.[d]).length} nog niet ingevuld.</p>${['tennis','padel'].map(s=>{const x=l.filter(t=>t.sport===s);return x.length?`<h2>${cap(s)}</h2>${x.map(t=>`<div class="line"><span><b>${esc(t.name)}</b><br><span class="mut">${esc(sub(t))}</span></span>${seg(t,d)}</div>`).join('')}`:''}).join('')}${teVeel(d)?`<p class="dl" style="margin-top:16px"><b>${th} tennisteams thuis, maximaal ${MAXTHUIS}.</b> Laat ${teVeel(d)===1?'1 team':teVeel(d)+' teams'} uitwijken: kies bij het team een ander park.</p>`:''}${pl}
+<h2>Kantinedienst</h2>${hier(d).length?`<p class="mut">${TIJD[D(d).getDay()]||''} ${REGEL}</p>${ROL.map(([k,l])=>{const w=wie(d,k),hl=hier(d);return`<label for="k-${k}">${l}</label><select id="k-${k}" data-rol="${k}" data-d="${d}"><option value="">Nog niemand</option>${(w&&!hl.includes(w)?[...hl,w]:hl).map(t=>`<option value="${esc(t.id)}" ${w===t?'selected':''}>${esc(tnaam(t))}, ${t.sport}${hl.includes(t)?'':' (speelt niet thuis)'}</option>`).join('')}</select>`}).join('')}`:'<p class="mut">Vul eerst in wie er thuis speelt. Daarna kun je de dienst verdelen.</p>'}<label for="kd">Opmerking</label><textarea id="kd" data-d="${d}" rows="2" placeholder="Bijvoorbeeld: sleutel ophalen">${esc(days[d]?.kantine||'')}</textarea>
+<div class="acts"><button class="pri" data-a="copyday" data-id="${d}">Kopieer voor WhatsApp</button></div>`)}
+if(o.k==='dates'){const f=document.activeElement;if(f&&f.id==='nd')return;const c=comps.find(x=>x.id===o.id)||comps[0];
+sheet('Speeldata '+SEIZ[S.season],`<p class="mut">Data van de KNLTB, gecontroleerd op 26 december 2026.</p><label for="cs">Competitie</label><select id="cs">${Object.keys(DAG).flatMap(d=>['tennis','padel'].map(s=>s+'-'+d)).map(k=>`<option value="${k}" ${k===o.id?'selected':''}>${DAG[k.split('-')[1]]} ${k.split('-')[0]}</option>`).join('')}</select>
+<h2>Data</h2>${(comps.find(x=>x.id===o.id)?.dates||[]).map((x,i)=>`<div class="line"><span>${fmt(x.d,{weekday:'short',day:'numeric',month:'short'})}${x.g?`<br><span class="mut">${esc(GR[x.g]||x.g)}</span>`:''}</span><span><button data-a="kind" data-i="${i}">${x.k==='i'?'Inhaaldag':'Speeldag'}</button> <button data-a="rmdate" data-i="${i}" aria-label="Verwijder ${x.d}">Weg</button></span></div>`).join('')||'<p class="mut">Nog geen data.</p>'}
+<label for="nd">Datum toevoegen</label><div class="two"><input type="date" id="nd"><button class="pri" data-a="adddate">Toevoegen</button></div><p class="mut" style="margin-top:12px">Tik op Speeldag of Inhaaldag om te wisselen.</p>`)}
+$('dlg').scrollTop=y}
+const blank={sport:'tennis',day:'vr',name:'',soort:'',leeftijd:'',wens:'',afd:'',captain:'',members:[],note:'',tins:2,status:'aangemeld'};
+const cats=t=>`<option value="">Kies uit het aanbod</option>`+(AANBOD[t.sport+'-'+t.day]||[]).map(([l,s,a],i)=>`<option value="${i}" ${s===t.soort&&(a===(t.leeftijd||'')||(t.sport==='padel'&&!t.leeftijd))?'selected':''}>${esc(l)}</option>`).join('');
+function form(t,id){S.open={k:'form',id};const o=(a,v)=>a.map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`).join('');
+sheet(id?'Team wijzigen':'Team inschrijven',`<form id="tf"><p class="mut">${id?'':'Het team komt in de lijst met status Aangemeld. Inschrijven bij de KNLTB doe je daarna op hun site.'}</p><div class="two"><div><label for="f-sport">Sport</label><select id="f-sport">${o([['tennis','Tennis'],['padel','Padel']],t.sport)}</select></div><div><label for="f-day">Speeldag</label><select id="f-day">${o(Object.entries(DAG),t.day)}</select></div></div>
+<label for="f-cat">Categorie</label><select id="f-cat">${cats(t)}</select>
+<label for="f-name">Teamnaam</label><input id="f-name" required value="${esc(t.name)}">
+<div class="two"><div><label for="f-soort">Soort</label><input id="f-soort" list="so" placeholder="DD, HD, GD" value="${esc(t.soort)}"><datalist id="so"><option>DD<option>HD<option>GD<option>4HE-2HD</datalist></div><div><label for="f-leeftijd">Leeftijd</label><input id="f-leeftijd" placeholder="17+ of 35+" value="${esc(t.leeftijd)}"></div><div><label for="f-wens">Gewenste klasse</label><input id="f-wens" inputmode="numeric" placeholder="Mag leeg blijven" value="${esc(t.wens)}"></div><div ${id?'':'hidden'}><label for="f-afd">Afdeling</label><input id="f-afd" value="${esc(t.afd)}"></div></div>
+<label for="f-members">Spelers, één per regel</label><textarea id="f-members" rows="8">${esc((t.members||[]).join('\n'))}</textarea>
+<label for="f-captain">Aanvoerder</label><input id="f-captain" placeholder="Leeg = eerste speler" value="${esc(t.captain)}">
+<label for="f-mail">Mailadres aanvoerder</label><input id="f-mail" type="email" autocapitalize="off" value="${esc(t.mail)}">
+<label for="f-tins">Blikken per thuiswedstrijd</label><input id="f-tins" inputmode="numeric" value="${esc(t.tins??2)}">
+<label for="f-note">Notitie</label><textarea id="f-note" rows="2">${esc(t.note)}</textarea>
+<div class="acts"><button class="pri" type="submit">${id?'Opslaan':'Team inschrijven'}</button></div></form>`);$('dlg').scrollTop=0}
+const readForm=()=>{const g=k=>$('f-'+k).value.trim(),m=g('members').split('\n').map(s=>s.trim()).filter(Boolean),n=parseInt(g('tins'),10);return{sport:g('sport'),day:g('day'),name:g('name'),soort:g('soort'),leeftijd:g('leeftijd'),wens:g('wens').replace(/\s*e?\s*(klasse)?$/i,''),afd:g('afd'),members:m,captain:g('captain')||m[0]||'',mail:g('mail').toLowerCase(),tins:Number.isFinite(n)?n:2,note:g('note')}};
+function mail(v=''){S.open={k:'mail'};sheet('Team uit mail',`<p>Plak de aanmeldmail. De app haalt sport, dag, klasse en spelers eruit. Daarna controleer je alles.</p><label for="mt">Tekst van de mail</label><textarea id="mt" rows="11" placeholder="Hallo, wij willen graag inschrijven voor padel op vrijdag, DD 4e klasse.&#10;Aanvoerder: …&#10;Spelers:&#10;…">${esc(v)}</textarea><div class="acts"><button class="pri" data-a="parse">Gegevens uitlezen</button><button data-a="new">Liever zelf invullen</button></div>`)}
+function parse(x){const l=x.toLowerCase(),t={...blank,members:[]};
+t.sport=/padel/.test(l)?'padel':'tennis';for(const[k,n]of Object.entries(DAG))if(l.includes(n.toLowerCase())){t.day=k;break}
+const s=x.match(/4HE.?2HD|\b(DD|HD|GD)(?=\b|\d)/i);t.soort=s?s[0].toUpperCase():/gemengd/.test(l)?'GD':/dames/.test(l)?'DD':/heren/.test(l)?'HD':'';
+t.leeftijd=(x.match(/\b(17|35|50)\s?\+/)||[])[0]?.replace(/\s/,'')||'';
+const k=l.match(/(\d)\s?(?:e|de|ste)\s*(?:klasse)?\b/)||l.match(/klasse\s*:?\s*(\d)/);t.wens=k?k[1]:'';t.mail=((x.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g)||[]).find(m=>!/@tpvvoerendaal\.nl$/i.test(m))||'').toLowerCase();
+const nm=/^\p{Lu}[\p{L}'’.-]*(?:\s+(?:van|de|der|den|vd|v\.d\.|ten|ter|te|het|'t|\p{Lu}[\p{L}'’.-]*)){1,5}$/u;
+const stop=/^(met |beste|hallo|hoi|goede|geachte|tpv|tennis|padel|vrijdag|zaterdag|zondag|donderdag|dinsdag|groet|dames|heren|gemengd|team|klasse|alvast|bedankt|sportieve|vriendelijke|speeldag|competitie|voorjaar)/i;
+let end=false;for(let r of x.split(/\n/)){r=r.trim();if(/^(met\s+(vriendelijke|sportieve)|(vriendelijke|sportieve|hartelijke)?\s*groet|mvg|gr\.?$)/i.test(r)){end=true;continue}
+const c=r.match(/^(?:aanvoerder|captain|teamcaptain)\s*[:\-]?\s*(.+)$/i);let body=c?c[1]:r.replace(/^(spelers?|speelsters?|team(leden)?|leden|reserves?)\s*:\s*/i,'');
+if(end&&!c)continue;
+for(let p of body.split(/[,;\t]|\s+en\s+(?=\p{Lu})/u)){p=p.replace(/\S+@\S+/g,'').replace(/\(.*?\)/g,'').replace(/\+?\d[\d\s.-]*/g,' ').replace(/^[\s•*·.)–-]+|[\s:.–-]+$/g,'').replace(/\s+/g,' ').trim();
+if(nm.test(p)&&!stop.test(p)&&!t.members.some(m=>norm(m)===norm(p))){t.members.push(p);if(c&&!t.captain)t.captain=p}}}
+const cp=t.captain||t.members[0]||'';t.captain=cp;t.name=cp.split(' ').slice(1).join(' ');return t}
+function close(){S.open=null;$('dlg').close()}
+async function copy(s){try{await navigator.clipboard.writeText(s);toast('Gekopieerd')}catch{toast('Kopiëren lukt hier niet')}}
+let tpl,busy=false,dl=null;
+const b64=b=>{let s='';const u=new Uint8Array(b);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)},un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
+function lib(){return window.ExcelJS?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/exceljs.min.js';s.onload=ok;s.onerror=()=>{s.remove();no(Object.assign(new Error('Het Excel-onderdeel laadt niet. Controleer je verbinding en probeer het opnieuw.'),{user:1}))};document.head.append(s)})}
+function expSheet(msg='',list=[]){S.open={k:'exp'};sheet('Exporteren naar Excel',`${msg?`<p role="status"><b>${esc(msg)}</b></p>`:''}${list.map(x=>`<p class="warn">${esc(x)}</p>`).join('')}
+${tpl===undefined?'<p>Excel-bestand zoeken…</p>':tpl?`<p>De app vult <b>${esc(tpl.name)}</b> met de ${teams.length} teams van ${SEIZ[S.season].toLowerCase()}, de thuis- en uitwedstrijden, blikken en bijdragen. Je krijgt een nieuw bestand; je eigen Excel verandert niet.</p><button class="pri" data-a="make" style="width:100%" ${busy?'disabled':''}>${busy?'Bezig…':'Excel maken en opslaan'}</button>`:'<p>Kies eenmalig jullie Excel-document. De app bewaart het en vult het bij elke export opnieuw in.</p>'}
+${tpl===undefined?'':`<label for="xf">${tpl?'Ander Excel-document gebruiken':'Excel-document'}</label><input type="file" id="xf" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" ${busy?'disabled':''}>`}
+<h2>Wat staat erin?</h2><p>Een overzicht, alle teams, de speeldagen met thuis en uit, kantinedienst, banenschema's, bijdragen en blikken. Alles in clubstijl en klaar om te printen. Die tabbladen maakt de app elke keer opnieuw; je andere tabbladen blijven staan. De oude banenschema's uit 2026 zijn verborgen.</p><button data-a="tab" data-id="totaal" style="width:100%">Eerst bekijken in de app</button>`)}
+async function getTpl(){if(tpl===undefined){const m=await db.doc('files/meta').get();tpl=m.exists?m.data():null}return tpl}
+const fail=e=>{console.error(e);busy=false;expSheet(e?.user?e.message:'Dat lukte niet. Controleer je verbinding en probeer het opnieuw.')};
+// Kantinedienst: per speeldag opent een team, een team ondersteunt en een team sluit af.
+const ROL=[['open','Opent'],['steun','Ondersteunt'],['sluit','Sluit af']],TIJD={5:'Openen om 18.30 uur. Om 23.00 uur neemt het team over dat afsluit.',6:'Openen om 9.30 uur, overname om 12.30 uur. Op zaterdag is ondersteuning niet nodig.',0:'Openen om 9.30 uur, overname om 12.30 uur.',1:'Openen om 9.30 uur, overname om 12.30 uur.'};
+const REGEL='Kom met minimaal 2 personen. Het team dat afsluit vult de kantine-envelop in en levert die in.',rollen=d=>ROL.filter(([k])=>k!=='steun'||D(d).getDay()!==6);
+const tnaam=t=>t?t.name+(teams.some(x=>x!==t&&norm(x.name)===norm(t.name))?' ('+(t.captain||[t.sport,t.soort].join(' '))+')':''):'';
+const hier=d=>[...here(d,'tennis'),...here(d,'padel')],wie=(d,k)=>teams.find(t=>t.id===days[d]?.[k]);
+const telling=()=>{const c={};for(const x of allDates())for(const[k]of ROL){const t=wie(x.d,k);if(t)c[t.id]=(c[t.id]||0)+1}return c};
+const dagdoc=d=>{const{id,...o}=days[d]||{};return o};
+const dienst=d=>ROL.map(([k,l])=>[l,tnaam(wie(d,k))]).filter(x=>x[1]);
+function verdeel(){const c=telling(),rc={},out={};for(const x of allDates())for(const[k]of ROL){const t=wie(x.d,k);if(t)rc[t.id+k]=(rc[t.id+k]||0)+1}
+for(const x of allDates()){const l=hier(x.d);if(!l.length)continue;const o=dagdoc(x.d),bezet=new Set(ROL.map(([k])=>o[k]).filter(Boolean));let nw=false;
+for(const[k]of rollen(x.d)){if(wie(x.d,k))continue;let q=l.filter(t=>!bezet.has(t.id));if(!q.length)continue;q.sort((a,b)=>(c[a.id]||0)-(c[b.id]||0)||(rc[a.id+k]||0)-(rc[b.id+k]||0)||a.id.localeCompare(b.id));const t=q[0];o[k]=t.id;bezet.add(t.id);c[t.id]=(c[t.id]||0)+1;rc[t.id+k]=(rc[t.id+k]||0)+1;nw=true}
+if(nw)out[x.d]=o}
+// bijschaven: wie 2 of meer diensten meer heeft dan een ander thuisteam, geeft er een af
+for(let n=0,door=true;door&&n<200;n++){door=false;for(const d in out)for(const[k]of ROL){const o=out[d];if(wie(d,k)||!o[k])continue;const q=hier(d).filter(t=>!ROL.some(([z])=>o[z]===t.id)).sort((a,b)=>(c[a.id]||0)-(c[b.id]||0))[0];if(q&&c[o[k]]-(c[q.id]||0)>1){c[o[k]]--;c[q.id]=(c[q.id]||0)+1;o[k]=q.id;door=true}}}
+return out}
+const dagen=()=>allDates().map(x=>({d:x.d,tennis:here(x.d,'tennis').map(tnaam),klimmen:teams.filter(t=>klim(t,x.d)).map(t=>tnaam(t)+' ('+park(t,x.d).replace(/ in .*/,'')+')'),padel:home(x.d,'padel').map(tnaam),open:tnaam(wie(x.d,'open')),steun:tnaam(wie(x.d,'steun')),sluit:tnaam(wie(x.d,'sluit')),kantine:days[x.d]?.kantine||''}));
+async function expOpt(){let logo;try{const x=await fetch('logo.png');if(x.ok)logo=await x.arrayBuffer()}catch{}
+return{titel:(S.season==='vj27'?'Voorjaars':'Najaars')+'competitie 2027',datum:new Date().toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'}),logo,speelt:(t,d,k)=>tdates(t).some(x=>x.d===d&&(!k||x.k===k)),dagen:teams.length?dagen():[],
+plans:allDates().flatMap(x=>['tennis','padel'].map(s=>[s,plan(x.d,s)]).filter(z=>z[1]).map(([s,p])=>({dag:cap(fmt(x.d)),sport:s,vast:p.vast,uitleg:p.uitleg,rows:p.rows.map(z=>({naam:z.t.captain||z.t.name,n:z.n}))})))}}
+async function pick(f){if(!f)return;busy=true;expSheet('Document controleren…');try{const buf=await f.arrayBuffer();await lib();try{await vulExcel(buf.slice(0),teams,comps)}catch(e){throw e.user?e:Object.assign(new Error('Dit bestand kan de app niet lezen. Kies het .xlsx-document van de voorjaarscompetitie.'),{user:1,cause:e})}
+const s=b64(buf),n=Math.ceil(s.length/2e5),v=Date.now().toString(36);for(let i=0;i<n;i++)await db.doc(`files/${v}-${i}`).set({d:s.slice(i*2e5,(i+1)*2e5)});const old=tpl;tpl={name:f.name,n,v};await db.doc('files/meta').set(tpl);if(old)for(let i=0;i<old.n;i++)await db.doc(`files/${old.v}-${i}`).delete();busy=false;expSheet('Document bewaard. Je kunt nu exporteren.')}catch(e){fail(e)}}
+async function make(){busy=true;expSheet('Excel wordt gemaakt…');try{await lib();let s='';for(let i=0;i<tpl.n;i++){const x=await db.doc(`files/${tpl.v}-${i}`).get();if(!x.exists)throw Object.assign(new Error('Het bewaarde document is niet compleet. Kies het opnieuw.'),{user:1});s+=x.data().d}
+const o=await vulExcel(un64(s),teams,comps,await expOpt());dl??=await claude.use('downloads');if(!dl)throw Object.assign(new Error('Opslaan kan niet in deze weergave.'),{user:1});
+let m='Excel is klaar.';try{await dl.save({filename:(S.season==='nj27'?tpl.name.replace(/voorjaar/gi,'najaar'):tpl.name).replace(/\.xlsx$/i,'').replace(/ \d{4}-\d\d-\d\d$/,'')+' '+iso(new Date())+'.xlsx',data:new Blob([o.data])})}catch(e){m=e?.code==='declined'?'Opslaan geannuleerd.':e?.code==='rate_limited'?'Even wachten en dan opnieuw proberen.':'Opslaan lukt niet op dit apparaat. Probeer het op de pc.'}busy=false;expSheet(m,o.warn)}catch(e){fail(e)}}
+const INF=()=>'info-'+S.season,info=()=>days[INF()]||{},dag=s=>s?fmt(s):'';
+// Ondertekening per sport staat in de database, zodat er geen namen in de code staan.
+const afz=s=>days['info-algemeen']?.[s]||'De competitieleiding';
+function bericht(t){const f=info(),sz=S.season==='vj27'?'voorjaarscompetitie':'najaarscompetitie',ds=tdates(t),s=ds.filter(x=>x.k==='s'||t.games?.[x.d]),bekend=s.some(x=>t.games?.[x.d]),inh=ds.filter(x=>x.k==='i'&&!t.games?.[x.d]),kd=allDates().flatMap(x=>ROL.filter(([k])=>days[x.d]?.[k]===t.id).map(([k,l])=>[x.d,k,l.toLowerCase()])),bl=homes(t)*(t.tins??2),fee=+comp(t)?.fee||0;
+const L=[`Beste ${(t.captain||'aanvoerder').split(' ')[0]},`,'',`Hierbij de informatie voor jullie team in de ${sz} 2027.`,'',`Team: ${t.name}, ${t.sport} op ${DAG[t.day].toLowerCase()}${(z=>z?' ('+z+')':'')(sub({...t,wens:''}))}`,'',bekend?'Jullie wedstrijden:':'Jullie speeldagen (thuis of uit volgt nog):',...s.map(x=>{const v=t.games?.[x.d];return`- ${fmt(x.d)}${v?': '+(klim(t,x.d)?'thuis, maar op het park van '+park(t,x.d):v):bekend?': volgt nog':''}`})];
+if(inh.length)L.push(`Houd ook de inhaaldagen vrij: ${inh.map(x=>fmt(x.d,{day:'numeric',month:'long'})).join(', ')}.`);
+if(s.some(x=>klim(t,x.d)))L.push('Neem bij een wedstrijd op een ander park zelf de hapjes mee.');
+if(t.sport==='tennis'&&t.day==='vr')L.push('Op vrijdag starten de thuiswedstrijden om 19.00 uur stipt.');
+L.push('','Kantinedienst:');if(kd.length){L.push(...kd.map(([d,k,l])=>`- ${fmt(d)}: jullie team ${({open:'opent',steun:'ondersteunt',sluit:'sluit af'})[k]}${D(d).getDay()===5?({open:' (18.30 tot 23.00 uur)',steun:'',sluit:' (vanaf 23.00 uur)'})[k]:''}`),'Zorg dat jullie met minimaal 2 personen zijn.');if(kd.some(x=>x[1]==='sluit'))L.push('Als jullie afsluiten, vul dan ook de kantine-envelop in en lever die in.')}else L.push(bekend?'Jullie zijn niet ingedeeld.':'Het schema volgt zodra de thuiswedstrijden bekend zijn.');
+if(fee)L.push('',`Bijdrage: ${euro(fee)} voor het hele team${f.betaal?', te betalen vóór '+dag(f.betaal):''}.`,...(f.rek?[`Rekening ${f.rek}, t.n.v. Tennis- en padelvereniging Voerendaal, onder vermelding van "${sz} ${t.captain||t.name}".`]:[]));
+if(f.ballen||bl)L.push('',`Ballen:${bl?' '+bl+' blikken':''}${f.ballen?`${bl?',':''} ophalen op ${dag(f.ballen)}${f.tijd?' om '+f.tijd+' uur':''}. Kun je niet, vraag dan een teamgenoot.`:'.'}`);
+L.push('','Veel plezier en succes!','',afz(t.sport));return L.join('\n')}
+const A={
+bericht(i){const t=teams.find(x=>x.id===i);S.open={k:'form',msg:i};sheet('Bericht aan '+(t.captain||t.name),`<p>${t.mail?`Aan: <b style="overflow-wrap:anywhere">${esc(t.mail)}</b>`:'<span class="warn">Er is nog geen mailadres. Vul het in bij Team wijzigen.</span>'}</p><p class="mut">Je kunt de tekst nog aanpassen voordat je hem kopieert.</p><textarea id="bt" rows="20" aria-label="Bericht">${esc(bericht(t))}</textarea><div class="acts"><button class="pri" data-a="copybt">Kopieer bericht</button>${t.mail?`<button data-a="copymail" data-id="${esc(i)}">Kopieer mailadres</button><a id="ml" class="btn" href="#">Open in mailapp</a>`:''}<button data-a="team" data-id="${esc(i)}">Terug naar team</button></div>`)},
+copybt(){copy($('bt').value)},copymail(i){copy(teams.find(t=>t.id===i).mail)},
+allmail(i){const l=[...new Set(sorted().filter(t=>!i||t.sport===i).map(t=>t.mail).filter(Boolean))];l.length?copy(l.join('; ')):toast('Er zijn nog geen mailadressen')},vink(i,b){const t=teams.find(x=>x.id===i),k=b.dataset.k;upd('teams/'+i,{[k]:!t[k]})},
+newsolo(){S.open={k:'form',solo:1};sheet('Losse speler',`<form id="tf"><label for="s-name">Naam</label><input id="s-name" required><div class="two"><div><label for="s-sport">Sport</label><select id="s-sport"><option value="tennis">Tennis</option><option value="padel">Padel</option></select></div><div><label for="s-day">Speeldag</label><select id="s-day"><option value="">Maakt niet uit</option>${Object.entries(DAG).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></div></div><label for="s-note">Voorkeur of speelsterkte</label><input id="s-note"><div class="acts"><button class="pri" type="submit">Opslaan</button></div></form>`)},
+solo(i){S.open={k:'solo',id:i};const s=solo.find(x=>x.id===i),l=sorted().filter(t=>t.sport===s.sport&&(!s.day||t.day===s.day));sheet(s.name,`<p>${cap(esc(s.sport))}${s.day?' op '+DAG[s.day].toLowerCase():', dag maakt niet uit'}${s.note?'<br>'+esc(s.note):''}</p>${l.length?`<label for="s-team">In welk team plaatsen?</label><select id="s-team">${l.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}, ${DAG[t.day].toLowerCase()} ${esc(sub(t))} (${(t.members||[]).length} spelers)</option>`).join('')}</select>`:'<p>Er is nog geen team voor deze sport en dag.</p>'}<div class="acts">${l.length?`<button class="pri" data-a="place" data-id="${esc(i)}">Plaatsen in team</button>`:''}<button class="warn" data-a="delsolo" data-id="${esc(i)}">Verwijderen</button></div>`)},
+async place(i){const s=solo.find(x=>x.id===i),t=teams.find(x=>x.id===$('s-team').value);if(await upd('teams/'+t.id,{members:[...(t.members||[]),s.name]})){close();await save(()=>db.doc('solo/'+i).delete(),s.name+' staat nu in '+t.name)}},
+delsolo(i){const{id,...o}=solo.find(x=>x.id===i);close();save(()=>db.doc('solo/'+i).delete(),'Verwijderd',()=>save(()=>db.doc('solo/'+i).set(o)))},
+verdeel(){const o=verdeel(),n=Object.keys(o).length;if(!n)return toast('Alles is al verdeeld');const oud=Object.fromEntries(Object.keys(o).map(d=>[d,dagdoc(d)]));const zet=m=>save(async()=>{for(const[d,v]of Object.entries(m))await db.doc('days/'+d).set(v)});zet(o).then(ok=>ok&&toast(n+(n===1?' speeldag':' speeldagen')+' verdeeld',()=>zet(oud)))},
+copykan(){copy(['Kantineschema '+SEIZ[S.season],...allDates().filter(x=>dienst(x.d).length).flatMap(x=>['',cap(fmt(x.d)),...dienst(x.d).map(y=>`- ${y[0]}: ${y[1]}`)])].join('\n'))},
+async exp(){expSheet();try{await getTpl();if(S.open?.k==='exp')expSheet()}catch(e){fail(e)}},make,
+season(i){S.season=i;Object.assign(S,{sport:'',day:'',status:'',q:''});try{localStorage.setItem('tpv-seizoen',i)}catch{}pickSeason();render();scrollTo(0,0)},
+deel(i){S.deel=i;render()},
+tab(i){if($('dlg').open)close();S.tab=i;render();scrollTo(0,0)},sport(i){Object.assign(S,{tab:'teams',sport:i,status:'',day:'',q:''});render();scrollTo(0,0)},status(i){Object.assign(S,{tab:'teams',status:i,sport:'',day:'',q:''});render();scrollTo(0,0)},
+fsport(i){S.sport=i;if(!i)S.day='';render()},fday(i){S.day=S.day===i?'':i;render()},past(){S.past=!S.past;render()},
+team(i){S.open={k:'team',id:i};draw();$('dlg').scrollTop=0},day(i){S.open={k:'day',id:i};draw();$('dlg').scrollTop=0},dates(){S.open={k:'dates',id:comps[0]?.id||'tennis-vr'};draw()},close,
+mail(){mail()},new(){form(blank)},parse(){const v=$('mt').value;if(!v.trim())return toast('Plak eerst de tekst van de mail');form(parse(v))},edit(i){form(teams.find(t=>t.id===i),i)},
+next(i,b){setSt(i,b.dataset.v)},
+del(i,b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Tik nogmaals om te verwijderen';return}const{id,...old}=teams.find(t=>t.id===i);close();save(()=>db.doc('teams/'+i).delete(),'Team verwijderd',()=>save(()=>db.doc('teams/'+i).set(old),'Team teruggezet'))},
+game(i,b){const t=teams.find(t=>t.id===i),v=t.games?.[b.dataset.d]===b.dataset.v?'':b.dataset.v;upd('teams/'+i,{games:{...t.games,[b.dataset.d]:v},...(v!=='thuis'&&t.loc?.[b.dataset.d]?{loc:{...t.loc,[b.dataset.d]:''}}:{})})},
+copyteam(i){const t=teams.find(t=>t.id===i);copy([`${cap(t.sport)} ${DAG[t.day]}, ${sub(t)}`,`Aanvoerder: ${t.captain}`,...t.members].join('\n'))},
+copyday(d){const L=[`Competitie ${fmt(d)}`];for(const s of['tennis','padel'])for(const[v,l]of[['thuis','Thuis'],['uit','Uit']]){const x=on(d,s).filter(t=>t.games?.[d]===v);if(x.length)L.push('',`${cap(s)} ${l.toLowerCase()}:`,...x.map(t=>`- ${t.name} (${sub(t)})${klim(t,d)?', bij '+park(t,d):''}`))}for(const s of['tennis','padel']){const p=plan(d,s);if(p)L.push('',`Banenschema ${s}:`,...p.rows.map(x=>`- ${x.t.captain||x.t.name}: ${p.vast?'baan':'partij'} ${x.n.join(', ')}`),...(p.vast?[]:[p.uitleg]))}const k=$('kd').value.trim(),kd=dienst(d);if(k||kd.length)L.push('','Kantinedienst:',...kd.map(x=>`- ${x[0]}: ${x[1]}`),...(k?[k]:[]));copy(L.join('\n'))},
+kind(_,b){dates(c=>c.map((x,i)=>i===+b.dataset.i?{...x,k:x.k==='i'?'s':'i'}:x))},rmdate(_,b){const old=comps.find(c=>c.id===S.open.id),p=CP()+old.id,o=old.dates;dates(c=>c.filter((x,i)=>i!==+b.dataset.i),'Datum verwijderd',()=>upd(p,{dates:o}))},
+adddate(){const v=$('nd').value;if(!v)return toast('Kies eerst een datum');$('nd').blur();document.activeElement?.blur();dates(c=>[...c.filter(x=>x.d!==v),{d:v,k:'s'}].sort((a,b)=>a.d<b.d?-1:1),'Datum toegevoegd')}};
+function dates(f,m,u){const id=S.open.id,c=comps.find(x=>x.id===id);if(c)return upd(CP()+id,{dates:f(c.dates||[]).map(x=>({...x}))},m,u);const[s,d]=id.split('-');save(()=>db.doc(CP()+id).set({season:S.season,sport:s,day:d,fee:0,dates:f([])}),m)}
+function setSt(i,v){const o=teams.find(t=>t.id===i).status;upd('teams/'+i,{status:v},STL[v],()=>upd('teams/'+i,{status:o}))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){e.preventDefault();A[b.dataset.a](b.dataset.id,b)}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;$('list').innerHTML=tlist()}});
+const mailto=()=>{const t=teams.find(x=>x.id===S.open?.msg);if($('ml')&&t)$('ml').href='mailto:'+encodeURIComponent(t.mail).replace('%40','@')+'?subject='+encodeURIComponent(`${S.season==='vj27'?'Voorjaarscompetitie':'Najaarscompetitie'} 2027, team ${t.name}`)+'&body='+encodeURIComponent($('bt').value.replace(/\n/g,'\r\n'))};
+document.addEventListener('pointerdown',e=>{if(e.target.id==='ml')mailto()},true);document.addEventListener('focusin',e=>{if(e.target.id==='ml')mailto()});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='f-sport'||t.id==='f-day')$('f-cat').innerHTML=cats({sport:$('f-sport').value,day:$('f-day').value,soort:$('f-soort').value,leeftijd:$('f-leeftijd').value});
+if(t.id==='f-cat'&&t.value!==''){const c=AANBOD[$('f-sport').value+'-'+$('f-day').value][t.value];$('f-soort').value=c[1];$('f-leeftijd').value=c[2]}
+if(t.id==='xf')return pick(t.files[0]);if(t.id==='fst'){S.status=t.value;$('list').innerHTML=tlist()}if(t.id==='tst')setSt(t.dataset.id,t.value);if(t.id==='cs'){S.open.id=t.value;draw()}
+if(t.id==='kd'){const d=t.dataset.d,v=t.value;save(()=>db.doc('days/'+d).set({...dagdoc(d),kantine:v}),'Opmerking opgeslagen')}
+if(t.dataset.loc){const z=teams.find(x=>x.id===t.dataset.loc),d=t.dataset.d;t.blur();upd('teams/'+z.id,{loc:{...z.loc,[d]:t.value}},t.value?z.name+' speelt bij '+PARK[t.value][0]:'Speelt op het eigen park')}
+if(t.dataset.rol){const d=t.dataset.d,o={...dagdoc(d),[t.dataset.rol]:t.value};days[d]={...o,id:d};save(()=>db.doc('days/'+d).set(o),'Kantinedienst opgeslagen')}
+if(t.dataset.ind)upd('teams/'+t.dataset.id,{[t.dataset.ind]:t.value.trim().replace(/\s*e?\s*klasse$|(?<=^\d)e$/i,'')},'Indeling opgeslagen');
+if(t.dataset.info){const o={...dagdoc(INF()),[t.dataset.info]:t.value.trim()};days[INF()]={...o,id:INF()};save(()=>db.doc('days/'+INF()).set(o),'Opgeslagen')}
+if(t.dataset.fee){const v=parseFloat(t.value.replace(',','.'));if(v>=0){t.blur();upd(CP()+t.dataset.fee,{fee:v},'Bijdrage opgeslagen')}else toast('Vul een bedrag in')}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='tf')return;e.preventDefault();if(S.open.solo){const v=k=>$('s-'+k).value.trim();if(await save(()=>db.doc('solo/s'+Date.now().toString(36)).set({season:S.season,name:v('name'),sport:v('sport'),day:v('day'),note:v('note')}),'Losse speler opgeslagen'))close();return}
+const id=S.open.id,d=readForm(),btn=e.target.querySelector('[type=submit]');btn.disabled=true;
+const ok=id?await upd('teams/'+id,d,'Team opgeslagen'):await save(()=>db.doc('teams/t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set({...d,season:S.season,status:'aangemeld',games:{}}),'Team ingeschreven');
+if(!ok){btn.disabled=false;return}if(id){S.open={k:'team',id};draw()}else close()});
+$('dlg').addEventListener('close',()=>{document.body.append(TO);S.open=null;render()});
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg')&&!['form','mail','exp'].includes(S.open?.k))close()});
+const snapState=()=>{const o=S.open;let draft=null;if(o?.k==='form'&&!o.solo&&!o.msg&&$('tf'))draft=readForm();if(o?.k==='mail'&&$('mt'))draft=$('mt').value;return{...S,draft}};
+async function start(d){try{const z=localStorage.getItem('tpv-seizoen');if(SEIZ[z])S.season=z}catch{}if(d&&d.tab)Object.assign(S,d);render();
+const h=window.claude?.use?await claude.use('db'):null;
+if(!h){failed='De teams zijn niet beschikbaar. Log opnieuw in.';return render()}
+db=h;const timer=setTimeout(()=>{if(!ready()&&$('load'))$('load').textContent='Laden duurt langer dan normaal. Controleer je verbinding.'},10000);let first=true;
+const sub1=(n,f)=>db.collection(n).onSnapshot(s=>{f(s.docs.map(x=>({...x.data(),id:x.id})));got[n]=1;if(!ready())return;clearTimeout(timer);render();
+if(first){first=false;const o=S.open;if(o?.msg)A.bericht(o.msg);else if(o?.solo)A.newsolo();else if(o?.k==='form'&&S.draft)form({...blank,...S.draft},o.id);else if(o?.k==='mail')mail(S.draft||'');else if(o?.k==='exp')A.exp();else draw()}else if(S.open&&!['form','mail','exp'].includes(S.open.k))draw()},e=>{console.error(e);failed='Je hebt geen toegang tot de teams, of de verbinding viel weg.';render()});
+sub1('teams',x=>{allT=x;pickSeason()});sub1('comps',x=>{allC=x;pickSeason()});sub1('solo',x=>{allS=x;pickSeason()});sub1('days',x=>days=Object.fromEntries(x.map(y=>[y.id,y])))}
+window.claude?.hot?.snapshot?.(snapState);
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
+}
+</script></body></html>
