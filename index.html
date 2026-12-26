@@ -88,7 +88,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 6px 
 <div id="toast" role="status"></div>
 <script src="config.js"></script>
 <script src="lib/supabase.js"></script>
-<script src="koppeling.js?v=1.4.0"></script>
+<script src="koppeling.js?v=1.4.1"></script>
 <script>
 // Maakt de Excel-export: neemt het clubbestand als basis en bouwt de tabbladen met teams, speeldagen en kosten
 // opnieuw op in clubstijl. Andere tabbladen blijven staan. opt: {najaar, titel, datum, logo, plans, dagen, speelt}
@@ -393,7 +393,7 @@ async function getTpl(){if(tpl===undefined){const m=await db.doc('files/meta').g
 const fail=e=>{console.error(e);busy=false;expSheet(e?.user?e.message:'Dat lukte niet. Controleer je verbinding en probeer het opnieuw.')};
 // Kantinedienst: per speeldag opent een team, een team ondersteunt en een team sluit af.
 const ROL=[['open','Opent'],['steun','Ondersteunt'],['sluit','Sluit af']],TIJD={5:'Openen om 18.30 uur. Om 23.00 uur neemt het team over dat afsluit.',6:'Openen om 9.30 uur, overname om 12.30 uur. Op zaterdag is ondersteuning niet nodig.',0:'Openen om 9.30 uur, overname om 12.30 uur.',1:'Openen om 9.30 uur, overname om 12.30 uur.'};
-const REGEL='Kom met minimaal 2 personen. Het team dat afsluit vult de kantine-envelop in en levert die in.',rollen=d=>ROL.filter(([k])=>k!=='steun'||D(d).getDay()!==6);
+const REGEL='Kom met minimaal 2 personen. Het team dat opent, haalt de sleutel en de envelop op. Het team dat afsluit vult de kantine-envelop in en levert die in.',rollen=d=>ROL.filter(([k])=>k!=='steun'||D(d).getDay()!==6);
 const tnaam=t=>t?t.name+(teams.some(x=>x!==t&&norm(x.name)===norm(t.name))?' ('+(t.captain||[t.sport,t.soort].join(' '))+')':''):'';
 const hier=d=>[...here(d,'tennis'),...here(d,'padel')],wie=(d,k)=>teams.find(t=>t.id===days[d]?.[k]);
 const telling=()=>{const c={};for(const x of allDates())for(const[k]of ROL){const t=wie(x.d,k);if(t)c[t.id]=(c[t.id]||0)+1}return c};
@@ -427,7 +427,7 @@ if(t.sport==='tennis'&&t.day==='vr')L.push('Op vrijdag starten de thuiswedstrijd
 L.push('Kijk een paar dagen van tevoren op MijnKNLTB hoe laat jullie spelen. De starttijd kan tot een week voor de speeldag nog veranderen.');
 if(/jeugd|junior|groen|geel|rood|oranje/i.test((t.soort||'')+' '+(t.leeftijd||'')))L.push('Bij jeugdteams moet altijd een begeleider van minstens 18 jaar aanwezig zijn. Het vervoer naar uitwedstrijden regelen jullie zelf.');
 if(t.sport==='padel')L.push('','Thuis spelen:',...(t.day==='vr'?['- Jullie spelen op 1 vaste baan.']:['za','zo'].includes(t.day)?['- Jullie hebben 2 banen.']:[]),'- Ontvang de gasten met koffie of thee. Dat eerste drankje is van de club.','- Voor de andere drankjes is er een drankenkaart per team. Reken die na afloop af bij het team met kantinedienst.');
-L.push('','Kantinedienst:');if(kd.length){L.push(...kd.map(([d,k,l])=>`- ${fmt(d)}: jullie team ${({open:'opent',steun:'ondersteunt',sluit:'sluit af'})[k]}${D(d).getDay()===5?({open:' (18.30 tot 23.00 uur)',steun:'',sluit:' (vanaf 23.00 uur)'})[k]:''}`),'Zorg dat jullie met minimaal 2 personen zijn.');if(kd.some(x=>x[1]==='sluit'))L.push('Als jullie afsluiten, vul dan ook de kantine-envelop in en lever die in.')}else L.push(bekend?'Jullie zijn niet ingedeeld.':'Het schema volgt zodra de thuiswedstrijden bekend zijn.');
+L.push('','Kantinedienst:');if(kd.length){L.push(...kd.map(([d,k,l])=>`- ${fmt(d)}: jullie team ${({open:'opent',steun:'ondersteunt',sluit:'sluit af'})[k]}${D(d).getDay()===5?({open:' (18.30 tot 23.00 uur)',steun:'',sluit:' (vanaf 23.00 uur)'})[k]:''}`),'Zorg dat jullie met minimaal 2 personen zijn.');if(kd.some(x=>x[1]==='open'))L.push('Als jullie openen, haal dan vooraf de sleutel en de kantine-envelop op.');if(kd.some(x=>x[1]==='sluit'))L.push('Als jullie afsluiten, vul dan ook de kantine-envelop in en lever die in.')}else L.push(bekend?'Jullie zijn niet ingedeeld.':'Het schema volgt zodra de thuiswedstrijden bekend zijn.');
 if(fee)L.push('',`Bijdrage: ${euro(fee)} voor het hele team${f.betaal?', te betalen vóór '+dag(f.betaal):''}.`,...(f.rek?[`Rekening ${f.rek}, t.n.v. Tennis- en padelvereniging Voerendaal, onder vermelding van "${sz} ${t.captain||t.name}".`]:[]));
 if(f.ballen||bl)L.push('',`Ballen:${bl?' '+bl+' blikken':''}${f.ballen?`${bl?',':''} ophalen op ${dag(f.ballen)}${f.tijd?' om '+f.tijd+' uur':''}. Kun je niet, vraag dan een teamgenoot.`:'.'}`);
 L.push('','Veel plezier en succes!','',afz(t.sport));return L.join('\n')}
@@ -440,9 +440,10 @@ const diensten=d=>{const u=DT[D(d).getDay()]||[];return[['open','Openen',u[0]],[
 const soort=t=>sub({...t,wens:''});
 function dagdata(d){return{kan:diensten(d),opm:($('kd')?$('kd').value:days[d]?.kantine||'').trim(),sport:['tennis','padel'].map(s=>{const l=on(d,s),p=plan(d,s),b=t=>{if(klim(t,d))return park(t,d);const x=p?.rows.find(z=>z.t===t);return x?(p.vast?(x.n.length>1?'Banen '+x.n.join(' en '):'Baan '+x.n[0]):'Partij '+x.n.join(', ')):''};
 return{s,thuis:l.filter(t=>t.games?.[d]==='thuis').map(t=>({n:knaam(t),s:soort(t),b:b(t),k:klim(t,d)})),uit:l.filter(t=>t.games?.[d]==='uit').map(t=>({n:knaam(t),s:soort(t)})),uitleg:p?(p.vast?p.uitleg.replace(/^Elk team[^.]*\.\s*/,''):p.uitleg):''}}).filter(x=>x.thuis.length||x.uit.length)}}
+const KANR=g=>g.kan.length?['Kom met minimaal 2 personen per team.',...(g.kan.some(k=>k.l==='Openen')?['Het team dat opent, haalt de sleutel en de envelop op.']:[]),...(g.kan.some(k=>k.l==='Afsluiten')?['Het team dat afsluit, vult de envelop in en levert die in.']:[])]:[];
 function dagtekst(d){const g=dagdata(d),L=[`🎾 *Competitie ${fmt(d)}*`],z=x=>x.s?` (${x.s})`:'';
 for(const x of g.sport){if(x.thuis.length)L.push('',`🏠 *${cap(x.s)} thuis*`,...x.thuis.map(t=>`- ${t.n}${z(t)}${t.b?': '+(t.k?'bij '+t.b:t.b.toLowerCase()):''}`),...(x.uitleg?[`_${x.uitleg}_`]:[]));if(x.uit.length)L.push('',`🚗 *${cap(x.s)} uit*`,...x.uit.map(t=>`- ${t.n}${z(t)}`))}
-if(g.kan.length||g.opm)L.push('','☕ *Kantinedienst*',...g.kan.map(k=>`- ${k.l}${k.t?', '+k.t:''}: ${k.n}${g.sport.length>1?` (${k.s})`:''}`),...(g.kan.length?['_Kom met minimaal 2 personen per team._']:[]),...(g.opm?[g.opm]:[]));return L.join('\n')}
+if(g.kan.length||g.opm)L.push('','☕ *Kantinedienst*',...g.kan.map(k=>`- ${k.l}${k.t?', '+k.t:''}: ${k.n}${g.sport.length>1?` (${k.s})`:''}`),...KANR(g).map(z=>`_${z}_`),...(g.opm?[g.opm]:[]));return L.join('\n')}
 let beeld=null;
 const laadimg=u=>new Promise(k=>{const i=new Image;i.onload=()=>k(i);i.onerror=()=>k(null);i.src=u});
 const svgimg=(s,w,h)=>laadimg('data:image/svg+xml,'+encodeURIComponent(s.replace('<svg',`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"`)));
@@ -471,7 +472,7 @@ const max=IN-64-bw-24,n=T(t.n,M+32,b+53,`600 38px ${B}`,'#10202e','left',max);if
 if(s.uitleg){y+=6;for(const l of lap(s.uitleg,`400 28px ${B}`,IN-64)){const b=y+30;q(()=>T(l,M+32,b,`400 28px ${B}`,'#526371'));y+=38}}y+=10}
 if(s.uit.length){if(s.thuis.length){y+=8}label('Uit',q);const cw=(IN-64-24)/2;s.uit.forEach((t,i)=>{const a=M+32+(i%2)*(cw+24),b=y+Math.floor(i/2)*72;q(()=>{vak(a,b,cw,60,14,'#eef1f3');const n=T(t.n,a+20,b+41,`600 30px ${B}`,'#10202e','left',cw-40);if(cw-40-n>60)T(t.s,a+20+n+12,b+41,`400 26px ${B}`,'#526371','left',cw-52-n)})});y+=Math.ceil(s.uit.length/2)*72}});
 if(g.kan.length||g.opm)kaart('Kantinedienst','#0c5588',q=>{g.kan.forEach((k,i)=>{const b=y;if(i)lijn(b,q);q(()=>{T(k.l,M+32,b+(k.t?40:55),`600 31px ${B}`,'#10202e');if(k.t)T(k.t,M+32,b+76,`400 27px ${B}`,'#526371');const bei=g.sport.length>1;T(k.n,W-M-32,b+(bei?44:58),`600 38px ${B}`,'#0c5588','right',IN-64-330);if(bei)T(cap(k.s),W-M-32,b+78,`600 26px ${B}`,k.s==='tennis'?'#bd4a24':'#2272b4','right')});y+=96});
-const o=[g.kan.length?'Kom met minimaal 2 personen per team.':'',g.opm].filter(Boolean);if(g.kan.length)y+=6;for(const p of o)for(const l of lap(p,`400 28px ${B}`,IN-64)){const b=y+30;q(()=>T(l,M+32,b,`400 28px ${B}`,'#526371'));y+=38}});
+const o=[...KANR(g),g.opm].filter(Boolean);if(g.kan.length)y+=6;for(const p of o)for(const l of lap(p,`400 28px ${B}`,IN-64)){const b=y+30;q(()=>T(l,M+32,b,`400 28px ${B}`,'#526371'));y+=38}});
 if(window.TPV_TEST){vak(M,y-4,IN,62,14,'#d8ee3f');T('Testversie, nog niet de echte indeling',W/2,y+38,`600 28px ${B}`,'#1b2a10','center');y+=82}
 y+=8;const u=document.createElement('canvas');u.width=W;u.height=y;u.getContext('2d').drawImage(c,0,0);return new Promise((k,n)=>u.toBlob(b=>b?k(b):n(new Error('geen beeld')),'image/png'))}
 // ---- Totaaloverzicht delen: per sport een schema en een kantineschema voor het hele park ----
@@ -495,7 +496,7 @@ const uit=mm.map(m=>{const q=l.filter(z=>z.d.startsWith(m)),rh=88,H=84+66+q.leng
 ['Openen','Ondersteunen','Afsluiten'].forEach((t,i)=>T(t,X[i],128,`600 27px ${FB}`,'#10202e'));
 q.forEach((z,i)=>{const b=150+i*rh;x.fillStyle='#dbe1e6';x.fillRect(48,b,984,2);T(D(z.d).getDate(),80,b+58,`600 42px ${FO}`,'#10202e');T(D(z.d).toLocaleDateString('nl-NL',{weekday:'short'}).replace('.',''),138,b+56,`500 28px ${FB}`,'#526371');
 z.w.forEach((t,k)=>{if(!t)return T('–',X[k],b+54,`400 30px ${FB}`,'#526371');T(knaam(t),X[k],b+(bei?42:54),past(x,knaam(t),K[k]-14,30),'#10202e','left',K[k]-14);if(bei)T(cap(t.sport),X[k],b+73,`600 24px ${FB}`,SK[t.sport])})});return c});
-const wd=new Set(l.map(z=>D(z.d).getDay())),R=[wd.has(5)?'Vrijdag: openen van 18.30 tot 23.00 uur, afsluiten vanaf 23.00 uur.':'',[6,0,1].some(z=>wd.has(z))?'Weekend: openen van 9.30 tot 12.30 uur, afsluiten vanaf 12.30 uur.':'','Kom met minimaal 2 personen per team.','Het team dat afsluit, vult de kantine-envelop in en levert die in.'].filter(Boolean);
+const wd=new Set(l.map(z=>D(z.d).getDay())),R=[wd.has(5)?'Vrijdag: openen van 18.30 tot 23.00 uur, afsluiten vanaf 23.00 uur.':'',[6,0,1].some(z=>wd.has(z))?'Weekend: openen van 9.30 tot 12.30 uur, afsluiten vanaf 12.30 uur.':'','Kom met minimaal 2 personen per team.','Het team dat opent, haalt de sleutel en de envelop op.','Het team dat afsluit, vult de kantine-envelop in en levert die in.'].filter(Boolean);
 const[c,x,{vak,T}]=doek(R.length*42+44);vak(48,0,984,c.height,22,'#fff');R.forEach((q,i)=>T(q,80,54+i*42,`400 28px ${FB}`,'#526371','left',920));return[...uit,c]}
 async function paginas(titel,kaarten,maxH){await Promise.all(['600 60px Oswald','400 30px Barlow','500 30px Barlow','600 30px Barlow'].map(f=>document.fonts.load(f).catch(()=>0)));
 const kr=kaarten(),logo=await laadimg('logo.png'),sz=S.season==='vj27'?'Voorjaarscompetitie 2027':'Najaarscompetitie 2027',KH=270,vt=window.TPV_TEST?94:12,gr=[[]];let y=KH;
