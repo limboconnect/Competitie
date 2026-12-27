@@ -32,6 +32,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.28.1** (27 december 2026): padel in het weekend met starttijden 10.00 en 13.00 uur, en een melding bij meer dan 4 teams
 - **1.28.0** (27 december 2026): aanvoerdersbrief met bijlagen als pdf, gevuld met de gegevens uit de app
 - **1.27.3** (27 december 2026): omschrijving bij de betaling ook in het bericht Bijdrage betalen
 - **1.27.2** (27 december 2026): handleiding met een eigen stuk over Mail alle aanvoerders
