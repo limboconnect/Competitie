@@ -31,6 +31,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.27.0** (27 december 2026): kant-en-klare berichten voor alle aanvoerders, en de verplaatsregels van de KNLTB in de app
 - **1.26.6** (27 december 2026): vier knoppen met iconen bovenaan Teams, met Mail alle aanvoerders
 - **1.26.5** (27 december 2026): aantal tennis- en padelteams apart bij Teams
 - **1.26.4** (27 december 2026): mailadressen achter de knop Mail alle aanvoerders, melding op Start als er een ontbreekt
