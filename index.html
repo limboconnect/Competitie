@@ -94,7 +94,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 6px 
 <div id="toast" role="status"></div>
 <script src="config.js"></script>
 <script src="lib/supabase.js"></script>
-<script src="koppeling.js?v=1.25.4"></script>
+<script src="koppeling.js?v=1.25.5"></script>
 <script>
 // Maakt de Excel-export: neemt het clubbestand als basis en bouwt de tabbladen met teams, speeldagen en kosten
 // opnieuw op in clubstijl. Andere tabbladen blijven staan. opt: {najaar, titel, datum, logo, plans, dagen, speelt}
@@ -249,7 +249,7 @@ const SEIZ={vj27:'Voorjaar 2027',zm27:'Zomer 2027',nj27:'Najaar 2027'},SZN={vj27
 // De zomercompetitie is alleen voor padel. Data: KNLTB, speeldata padel 2027 (versie 11 december 2026).
 const ALLEEN={zm27:'padel'},STD=Object.fromEntries([['vr',['06-04','06-11','06-18','06-25','07-02'],['07-09','07-16']],['za',['06-05','06-12','06-19','06-26','07-03'],['07-10','07-17']],['zo',['06-06','06-13','06-20','06-27','07-04'],['07-11','07-18']]].map(([d,s,i])=>['zm27-padel-'+d,{season:'zm27',sport:'padel',day:d,fee:0,dates:[...s.map(x=>({d:'2027-'+x,k:'s'})),...i.map(x=>({d:'2027-'+x,k:'i'}))]}]));
 // Uit de inschrijfbrief voorjaar 2027
-const MAX={vj27:{'tennis-vr-hd':6,'tennis-vr-gd':6,'padel-vr':8,'padel-za':10,'padel-zo':10},zm27:{'padel-vr':8,'padel-za':10,'padel-zo':10}},SLUIT={vj27:'2026-12-28'};
+const MAX={vj27:{'tennis-vr-hd':6,'tennis-vr-gd':6,'padel-vr':8,'padel-za':10,'padel-zo':10},zm27:{'padel-vr':8,'padel-za':10,'padel-zo':10}},SLUIT={vj27:'2026-12-28'};MAX.nj27=MAX.vj27;
 const PD=l=>[['Gemengd','GD',l],['Dames','DD',l],['Heren','HD',l]];
 const AANBOD={'tennis-di':[['Dames Dubbel, ochtend','DD','']],
 'tennis-do':[['Heren Dubbel 50+, ochtend','HD','50+'],['Dames Dubbel, ochtend','DD',''],['Heren Dubbel 17+, avond','HD','17+'],['Dames Dubbel 17+, avond','DD','17+'],['8&9-tennis 17+, avond','8&9 tennis','17+']],
