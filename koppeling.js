@@ -1,7 +1,7 @@
 // Verbindt de app met Supabase: inloggen, gegevens lezen en opslaan, en Excel-bestanden bewaren op het toestel.
 // © 2026 Ilja Lemmens
 {
-const VERSIE = '1.26.1', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
+const VERSIE = '1.26.2', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
 // Testversie: zet TEST op false zodra de app leidend wordt. Haal dan ook het blok TEST uit handleiding.html.
 const TEST = true;
 window.TPV_TEST = TEST;
@@ -49,12 +49,16 @@ const toegang = (async () => {
 
 // Wie is er nu in de app? Dat loopt via een besloten kanaal en wordt nergens bewaard.
 // Zolang het nieuwe setup.sql nog niet is uitgevoerd, blijft dit onderdeel gewoon weg.
-let ik = '', mijn = '', hier = [], kanaal = null;
+let ik = '', mailNaam = '', mijn = '', hier = [], kanaal = null;
 const opsom = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} en ${l.at(-1)}`);
 function toonHier() {
   const balk = document.querySelector('#samen'), voet = document.querySelector('#a-hier');
   if (balk) { balk.hidden = !hier.length; balk.querySelector('span').textContent = `Ook in de app: ${opsom(hier)}`; }
-  if (voet) voet.textContent = ik ? `Nu in de app: ${hier.length ? opsom(['jij', ...hier]) : 'alleen jij'}` : '';
+  if (!voet) return;
+  const naam = ik || mailNaam;
+  for (const q of ['#a-naam', '#m-kop']) document.querySelector(q).textContent = naam;
+  document.querySelector('.av').textContent = naam.charAt(0).toUpperCase(); document.querySelector('.av').classList.toggle('aan', !!ik);
+  voet.textContent = ik ? (hier.length ? `Ook in de app: ${opsom(hier)}` : 'Alleen jij bent nu in de app') : '';
 }
 async function aanwezig(user) {
   const { data, error } = await sb.rpc('wie_ben_ik'); if (error || !data) return;
@@ -81,13 +85,26 @@ function mijnNaam() {
   };
 }
 
+const ICOON = {
+  naam: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/>',
+  slot: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  bak: '<path d="M12 3v11M8 10l4 4 4-4M4 17v3h16v-3"/>',
+  boek: '<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2zM4 20a2 2 0 0 0 2 1h13v-3"/>',
+  uit: '<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>',
+};
+const regel = (t, id, ic, kop, uitleg) => `<${t} ${t === 'a' ? 'href="handleiding.html"' : 'type="button"'} id="${id}" class="mr"><svg viewBox="0 0 24 24" aria-hidden="true">${ICOON[ic]}</svg><span>${kop}<small>${uitleg}</small></span><i aria-hidden="true">›</i></${t}>`;
+// Onder elk scherm: je naam, wie er in de app is en een menu met de rest.
 function account(mail) {
-  const v = el('<footer id="account"><span></span><a href="handleiding.html">Handleiding</a><button type="button" id="a-nm">Mijn naam</button><button type="button" id="a-bu">Back-up en beheer</button><button type="button" id="a-ww">Wachtwoord wijzigen</button><button type="button" id="a-uit">Uitloggen</button><p class="recht">' + RECHT + '</p></footer>');
-  v.querySelector('span').textContent = mail;
+  const kaart = el('<footer id="account"><div class="wieik"><span class="av" aria-hidden="true"></span><span><b id="a-naam"></b><small id="a-hier"></small></span><button type="button" id="a-menu">Menu</button></div><p class="recht">' + RECHT + '</p></footer>');
+  const v = el(`<dialog id="menu" aria-labelledby="m-kop"><div class="sh"><h2 id="m-kop" style="margin:0"></h2><button type="button">Sluiten</button></div><div class="sb"><p class="mut" id="a-mail"></p>${regel('button', 'a-nm', 'naam', 'Mijn naam', 'Zo zien de anderen jou')}${regel('button', 'a-ww', 'slot', 'Wachtwoord wijzigen', 'Voor deze app')}${regel('button', 'a-bu', 'bak', 'Back-up en beheer', 'Back-up, laatste wijzigingen en leegmaken')}${regel('a', 'a-hl', 'boek', 'Handleiding', 'Uitleg per onderwerp')}${regel('button', 'a-uit', 'uit', 'Uitloggen', 'Op dit apparaat')}</div></dialog>`);
+  v.querySelector('#a-mail').textContent = mail;
+  kaart.querySelector('#a-menu').onclick = () => v.showModal();
+  v.querySelector('.sh button').onclick = () => v.close();
+  // Eerst het menu dicht, dan pas het gekozen venster open.
+  v.addEventListener('click', (e) => { if (e.target === v || e.target.closest('button.mr')) v.close(); }, true);
   v.querySelector('#a-uit').onclick = () => sb.auth.signOut({ scope: 'local' });
   v.querySelector('#a-bu').onclick = beheer;
   v.querySelector('#a-nm').onclick = () => (ik ? mijnNaam() : alert('Dit werkt zodra de beheerder de database heeft bijgewerkt.'));
-  v.prepend(el('<p id="a-hier" class="recht"></p>'));
   v.querySelector('#a-ww').onclick = () => {
     const d = el(`<dialog id="wwdlg"><div class="sh"><h2 style="margin:0">Wachtwoord wijzigen</h2><button type="button">Sluiten</button></div><form class="sb"><label for="w-1">Nieuw wachtwoord</label><input id="w-1" type="password" autocomplete="new-password" minlength="10" required><label for="w-2">Nog een keer</label><input id="w-2" type="password" autocomplete="new-password" minlength="10" required><p class="mut">Minimaal 10 tekens.</p><button class="pri" type="submit">Opslaan</button><p role="status"></p></form></dialog>`);
     document.body.append(d); d.showModal(); d.onclose = () => d.remove(); d.querySelector('.sh button').onclick = () => d.close();
@@ -98,7 +115,7 @@ function account(mail) {
       s.textContent = error ? 'Dat lukte niet. Log uit, log opnieuw in en probeer het nog eens.' : 'Je wachtwoord is gewijzigd.'; if (!error) { a.value = b.value = ''; }
     };
   };
-  document.querySelector('main').after(v);
+  document.querySelector('main').after(kaart, v); mailNaam = mail.split(/[@._+-]/)[0].replace(/^./, (c) => c.toUpperCase()); toonHier();
 }
 
 // Gegevens: alles staat in de tabel docs, met een pad zoals teams/padel-01.
