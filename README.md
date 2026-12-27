@@ -31,6 +31,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.23.1** (27 december 2026): maximum aantal teams voor de zomer
 - **1.23.0** (27 december 2026): zomercompetitie padel 2027, met gedeelde kantinedienst in juni
 - **1.22.0** (27 december 2026): kampioenen aanvinken, met aantal personen en eigen tabblad in de Excel
 - **1.21.0** (27 december 2026): Excel-export bijgewerkt met alle wedstrijden, rekenblad met de prijzen uit de app en echte KNLTB-nummers
