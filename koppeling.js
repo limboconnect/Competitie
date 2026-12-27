@@ -1,7 +1,7 @@
 // Verbindt de app met Supabase: inloggen, gegevens lezen en opslaan, en Excel-bestanden bewaren op het toestel.
 // © 2026 Ilja Lemmens
 {
-const VERSIE = '1.26.4', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
+const VERSIE = '1.26.5', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
 // Testversie: zet TEST op false zodra de app leidend wordt. Haal dan ook het blok TEST uit handleiding.html.
 const TEST = true;
 window.TPV_TEST = TEST;
