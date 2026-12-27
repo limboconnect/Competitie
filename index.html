@@ -90,7 +90,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 6px 
 <div id="toast" role="status"></div>
 <script src="config.js"></script>
 <script src="lib/supabase.js"></script>
-<script src="koppeling.js?v=1.10.0"></script>
+<script src="koppeling.js?v=1.10.1"></script>
 <script>
 // Maakt de Excel-export: neemt het clubbestand als basis en bouwt de tabbladen met teams, speeldagen en kosten
 // opnieuw op in clubstijl. Andere tabbladen blijven staan. opt: {najaar, titel, datum, logo, plans, dagen, speelt}
@@ -157,7 +157,7 @@ for(const day of dagen){const oud=find(DN[day]),notes=[];
   put(ws,r,bl,'Blikken',{f:C.navy,c:C.white,b:1,box:1,h:'center'});put(ws,r,bij,'Bijdrage',{f:C.navy,c:C.white,b:1,box:1,h:'center'});ws.getRow(r).height=32;r++;
   const a=r,fr=FEE[sp+'-'+day],bv=ber&&fr?ber.getCell(fr).value:null,fv=Number(bv?.result??bv),fee=+comp(sp,day)?.fee||0;
   l.forEach((t,i)=>{const z=i%2?C.zebra:C.white,o={f:z,box:1};put(ws,r,1,'Voerendaal '+(i+1),{...o,b:1});put(ws,r,2,t.captain?F(pos[t.id],t.captain):t.name,o);put(ws,r,3,soort(t)||SP[sp],o);put(ws,r,4,t.klasse?(+t.klasse||t.klasse):null,{...o,h:'center'});put(ws,r,5,t.afd?(+t.afd||t.afd):null,{...o,h:'center'});
-   let th=0;for(let j=0;j<nd;j++){const x=ds[j],v=x&&t.games?.[x.d]||null,k=v==='thuis'&&t.loc?.[x.d]==='klimmen';if(v==='thuis')th++;if(k)uitwijk.push([t,x.d]);
+   let th=0;for(let j=0;j<nd;j++){const x=ds[j],v=x&&t.games?.[x.d]||null,k=v==='thuis'&&t.sport==='tennis'&&t.loc?.[x.d]==='klimmen';if(v==='thuis')th++;if(k)uitwijk.push([t,x.d]);
     put(ws,r,6+j,v,{box:1,h:'center',b:v==='thuis',f:k?C.clay:v==='thuis'?C.ball:!x||speelt(t,x.d)?z:C.grey,c:k?C.white:v==='thuis'?C.ink:C.mut})}
    put(ws,r,bl,F(`COUNTIF(F${r}:${L(5+nd)}${r},"thuis")*${t.tins??2}`,th*(t.tins??2)),{...o,h:'center'});put(ws,r,bij,ber&&fr&&fv===fee?F(q(ber.name)+'!'+fr,fee):fee,{...o,h:'right',n:EUR});ws.getRow(r).height=20;r++});
   if(!l.length){for(let k=1;k<=bij;k++)put(ws,r,k,k===1?'Nog geen teams aangemeld':null,{c:C.mut,i:1,f:C.zebra});ws.getRow(r).height=20;r++}
@@ -253,7 +253,8 @@ const allDates=()=>{const m={};for(const c of comps)if(!teams.length||teams.some
 const on=(d,sp)=>sorted().filter(t=>(!sp||t.sport===sp)&&tdates(t).some(x=>x.d===d));
 const home=(d,sp)=>on(d,sp).filter(t=>t.games?.[d]==='thuis');
 const PARK={klimmen:['TV Klimmen','K']};
-const klim=(t,d)=>t.games?.[d]==='thuis'&&!!PARK[t.loc?.[d]],park=(t,d)=>klim(t,d)?PARK[t.loc[d]][0]:'',here=(d,sp)=>home(d,sp).filter(t=>!klim(t,d));
+// Uitwijken naar een ander park kan alleen bij tennis.
+const klim=(t,d)=>t.sport==='tennis'&&t.games?.[d]==='thuis'&&!!PARK[t.loc?.[d]],park=(t,d)=>klim(t,d)?PARK[t.loc[d]][0]:'',here=(d,sp)=>home(d,sp).filter(t=>!klim(t,d));
 // Op vrijdag passen er 3 tennisteams op het eigen park.
 const MAXTHUIS=3,teVeel=d=>D(d).getDay()===5?Math.max(0,here(d,'tennis').length-MAXTHUIS):0;
 const doubles=()=>{const m={};for(const t of teams)for(const n of new Set(t.members||[])){const k=t.day+'|'+norm(n);(m[k]??={n,day:t.day,ts:[]}).ts.push(t)}const sd=t=>new Set(tdates(t).filter(x=>x.k==='s').map(x=>x.d));
@@ -292,7 +293,7 @@ return `<svg viewBox="0 0 720 470" preserveAspectRatio="xMidYMid slice" aria-hid
 <g transform="translate(624 372) rotate(38)"><path d="${RHEAD}" transform="translate(12 14) scale(1.150)" fill="#06263f" opacity=".45"/><g transform="scale(1.150)"><rect x="-9" y="40" width="18" height="70" rx="6" fill="#12212d"/><path d="${RHEAD}" fill="#f4f7f9"/><path d="M0-74C34-74 50-52 50-26 50 6 26 26 12 46L0 46Z" fill="#cbd7e0"/><path d="${RHEAD}" fill="none" stroke="#d8ee3f" stroke-width="7"/><g fill="#1a5c94">${HOLES}</g></g></g></svg>`})();
 const TOT={
 teams(){return ORD.map(d=>{const l=sorted().filter(t=>t.day===d);return l.length?`<h2>${DAG[d]} <span class="mut">${l.length} ${l.length===1?'team':'teams'}</span></h2><div class="cards">${l.map(t=>`<button class="card ${t.sport}" data-a="team" data-id="${esc(t.id)}"><span class="ch"><b>${esc(t.name)}</b>${t.sport==='padel'?RACKET:BALL}</span><span class="cs">${esc(sub(t)||'Klasse volgt')}</span><span class="cm">${t.captain?`<b>${esc(t.captain)}</b>`:''}${(t.members||[]).filter(m=>norm(m)!==norm(t.captain)).map(m=>`<span>${esc(m)}</span>`).join('')}</span><span class="cf">${STL[t.status]||''}</span></button>`).join('')}</div>`:''}).join('')},
-schema(){return `<p class="key"><span><i class="g-thuis">T</i> thuis</span><span><i class="g-klim">K</i> Klimmen</span><span><i class="g-uit">U</i> uit</span><span><i class="g-vrij">V</i> vrij</span><span><i class="inh">&nbsp;</i> inhaaldag</span></p>`+ORD.flatMap(d=>[...['tennis','padel'].map(s=>{const l=teams.filter(t=>t.sport===s&&t.day===d).sort((a,b)=>a.name.localeCompare(b.name,'nl')),c=comps.find(c=>c.id===s+'-'+d);if(!l.length||!c)return'';
+schema(){return `<p class="key"><span><i class="g-thuis">T</i> thuis</span>${teams.some(t=>t.sport==='tennis')?'<span><i class="g-klim">K</i> Klimmen (tennis)</span>':''}<span><i class="g-uit">U</i> uit</span><span><i class="g-vrij">V</i> vrij</span><span><i class="inh">&nbsp;</i> inhaaldag</span></p>`+ORD.flatMap(d=>[...['tennis','padel'].map(s=>{const l=teams.filter(t=>t.sport===s&&t.day===d).sort((a,b)=>a.name.localeCompare(b.name,'nl')),c=comps.find(c=>c.id===s+'-'+d);if(!l.length||!c)return'';
 const ds=Object.values((c.dates||[]).filter(x=>l.some(t=>tdates(t).some(y=>y.d===x.d))).reduce((o,x)=>{if(!o[x.d]||x.k==='s')o[x.d]=x;return o},{})).sort((a,b)=>a.d<b.d?-1:1);
 return `<h2>${DAG[d]} ${s}</h2><div class="scroll"><table class="mx ${s}"><thead><tr><th class="name">Team</th>${ds.map(x=>`<th class="${x.k==='i'?'inh':''}"><b>${D(x.d).getDate()}</b>${D(x.d).toLocaleDateString('nl-NL',{month:'short'})}</th>`).join('')}</tr></thead><tbody>${l.map(t=>`<tr><th class="name">${esc(t.name)}<small>${esc(sub(t))}</small></th>${ds.map(x=>{const v=t.games?.[x.d],k=klim(t,x.d),sp=tdates(t).some(y=>y.d===x.d);return `<td class="${sp?'':'nee'}">${v?`<i class="g-${k?'klim':esc(v)}" title="${esc(k?park(t,x.d):v)}">${k?PARK[t.loc[x.d]][1]:esc(v[0].toUpperCase())}</i>`:''}</td>`}).join('')}</tr>`).join('')}</tbody><tfoot><tr><th class="name">Teams thuis</th>${ds.map(x=>{const n=here(x.d,s).filter(t=>t.day===d).length;return`<td class="${d==='vr'&&s==='tennis'&&n>MAXTHUIS?'warn':''}">${n||''}</td>`}).join('')}</tr></tfoot></table></div>`}),samen(d)]).join('')},
 bijdragen(){let tb=0,tk=0;const r=ORD.flatMap(d=>['tennis','padel'].map(s=>{const l=teams.filter(t=>t.sport===s&&t.day===d).sort((a,b)=>a.name.localeCompare(b.name,'nl')),f=+comps.find(c=>c.id===s+'-'+d)?.fee||0;if(!l.length)return'';const b=l.reduce((n,t)=>n+homes(t)*(t.tins??2),0);tb+=b;tk+=f*l.length;return `<h2>${DAG[d]} ${s}</h2><table><thead><tr><th>Team</th><th>Blikken</th><th>Bijdrage</th></tr></thead><tbody>${l.map(t=>`<tr><td>${esc(t.name)}</td><td>${homes(t)*(t.tins??2)}</td><td>${euro(f)}</td></tr>`).join('')}<tr class="sum"><td>Subtotaal</td><td>${b}</td><td>${euro(f*l.length)}</td></tr></tbody></table>`})).join('');return r+`<p class="big"><span>Totaal</span><span>${tb} blikken</span><b>${euro(tk)}</b></p>`}};
