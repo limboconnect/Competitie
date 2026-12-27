@@ -1,7 +1,7 @@
 // Verbindt de app met Supabase: inloggen, gegevens lezen en opslaan, en Excel-bestanden bewaren op het toestel.
 // © 2026 Ilja Lemmens
 {
-const VERSIE = '1.22.0', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
+const VERSIE = '1.23.0', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
 // Testversie: zet TEST op false zodra de app leidend wordt. Haal dan ook het blok TEST uit handleiding.html.
 const TEST = true;
 window.TPV_TEST = TEST;
@@ -114,8 +114,8 @@ const downloads = {
 };
 
 // Back-up, terugzetten en leegmaken. Voor elke grote wijziging wordt eerst een back-up gedownload.
-const SZ = { vj27: 'Voorjaar 2027', nj27: 'Najaar 2027' };
-const seizoenVan = (p, d) => { const n = deel(p), k = p.slice(n.length + 1); if (n === 'days') { const m = k.match(/^\d{4}-(\d\d)-\d\d$/); return m ? (+m[1] < 8 ? 'vj27' : 'nj27') : ''; } return d.season || 'vj27'; };
+const SZ = { vj27: 'Voorjaar 2027', zm27: 'Zomer 2027', nj27: 'Najaar 2027' };
+const seizoenVan = (p, d) => (deel(p) === 'days' ? '' : d.season || 'vj27');
 const klok = (d) => new Date(d).toLocaleString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const telTeams = (docs) => Object.entries(SZ).map(([s, l]) => { const n = docs.filter((x) => deel(x.path) === 'teams' && seizoenVan(x.path, x.data) === s).length; return `${l}: ${n} ${n === 1 ? 'team' : 'teams'}`; }).join(', ');
 const alles = () => [...cache].filter(([p]) => p !== 'days/info-backup').map(([path, data]) => ({ path, data: structuredClone(data) }));
@@ -134,15 +134,28 @@ function lees(tekst) {
   let o; try { o = JSON.parse(tekst); } catch { return null; }
   return o && o.soort === 'tpv-backup' && Array.isArray(o.docs) && o.docs.length && o.docs.every((x) => x && /^(teams|comps|days|solo)\/[\w.-]+$/.test(x.path) && x.data && typeof x.data === 'object' && !Array.isArray(x.data)) ? o : null;
 }
+// Kantinediensten van één seizoen weghalen. In juni delen twee seizoenen dezelfde dag, dan blijft de dienst van het andere seizoen staan.
+function zonderDiensten(docs, s) {
+  const ids = new Set(docs.filter((x) => deel(x.path) === 'teams' && seizoenVan(x.path, x.data) === s).map((x) => x.path.slice(6))), data = {};
+  for (const x of docs) if (deel(x.path) === 'comps') for (const d of x.data.dates || []) (data[d.d] ??= new Set()).add(seizoenVan(x.path, x.data));
+  return docs.flatMap((x) => {
+    const dag = x.path.slice(5); if (deel(x.path) !== 'days' || !/^\d{4}-\d\d-\d\d$/.test(dag)) return [x];
+    const d = { ...x.data }, van = data[dag];
+    if (van && van.has(s) && van.size === 1) return [];
+    for (const k of ['open', 'steun', 'sluit']) if (ids.has(d[k])) delete d[k];
+    return Object.values(d).some(Boolean) ? [{ ...x, data: d }] : [];
+  });
+}
 // Planning wissen: teams, spelers en betalingen blijven, thuis/uit, indeling en kantinediensten gaan weg.
-const zonderPlanning = (docs, s) => docs.filter((x) => !(deel(x.path) === 'days' && seizoenVan(x.path, x.data) === s)).map((x) => {
+const zonderExtra = (x) => ({ ...x, data: { ...x.data, dates: (x.data.dates || []).filter((d) => !d.x) } });
+const zonderPlanning = (docs, s) => zonderDiensten(docs, s).map((x) => {
   if (seizoenVan(x.path, x.data) !== s) return x;
-  if (deel(x.path) === 'comps') return { ...x, data: { ...x.data, dates: (x.data.dates || []).filter((d) => !d.x) } };
+  if (deel(x.path) === 'comps') return zonderExtra(x);
   if (deel(x.path) !== 'teams') return x;
   const { tegen, verzet, knltb, kampioen, ...d } = x.data;
   return { ...x, data: { ...d, games: {}, loc: {}, klasse: '', afd: '', status: d.status === 'ingedeeld' ? 'ingeschreven' : d.status } };
 });
-const zonderSeizoen = (docs, s) => docs.filter((x) => !(['teams', 'solo', 'days'].includes(deel(x.path)) && seizoenVan(x.path, x.data) === s)).map((x) => deel(x.path) === 'comps' && seizoenVan(x.path, x.data) === s ? { ...x, data: { ...x.data, dates: (x.data.dates || []).filter((d) => !d.x) } } : x);
+const zonderSeizoen = (docs, s) => zonderDiensten(docs, s).filter((x) => !(['teams', 'solo'].includes(deel(x.path)) && seizoenVan(x.path, x.data) === s)).map((x) => (deel(x.path) === 'comps' && seizoenVan(x.path, x.data) === s ? zonderExtra(x) : x));
 
 function beheer() {
   const op = cache.get('days/info-backup')?.op, dagen = op ? Math.floor((Date.now() - new Date(op)) / 864e5) : null;
@@ -150,7 +163,7 @@ function beheer() {
   const d = el(`<dialog id="budlg"><div class="sh"><h2 style="margin:0">Back-up en beheer</h2><button type="button">Sluiten</button></div><div class="sb">
 <p id="b-uit" class="dl" role="status" hidden></p>
 <h2>Back-up maken</h2><p class="${dagen === null || dagen > 30 ? 'warn' : 'mut'}">${op ? `Laatste back-up: ${klok(op)}.` : 'Er is nog geen back-up gemaakt.'}</p>
-<p class="mut">Je krijgt een bestand met alle teams, spelers, speeldagen, kantinediensten en prijzen van beide seizoenen. Er staan namen en mailadressen in, dus bewaar het op een veilige plek en stuur het niet rond.</p>
+<p class="mut">Je krijgt een bestand met alle teams, spelers, speeldagen, kantinediensten en prijzen van alle seizoenen. Er staan namen en mailadressen in, dus bewaar het op een veilige plek en stuur het niet rond.</p>
 <div class="acts"><button type="button" class="pri" id="b-maak">Back-up downloaden</button></div>
 <h2>Back-up terugzetten</h2><p class="mut">Alles in de app wordt vervangen door de back-up. Je ziet eerst wat erin zit.</p><label for="b-bestand">Back-upbestand</label><input type="file" id="b-bestand" accept=".json,application/json"><div id="b-voor"></div>
 <h2>Leegmaken</h2><p class="mut">Dit geldt voor iedereen die de app gebruikt. De app downloadt eerst een back-up.</p>
@@ -174,7 +187,7 @@ function beheer() {
   };
   const bij = () => {
     const w = q('#b-wat').value, s = q('#b-sz').value, n = alles().filter((x) => deel(x.path) === 'teams' && seizoenVan(x.path, x.data) === s).length;
-    q('#b-leg').textContent = w === 'plan' ? `Weg: thuis en uit, tegenstanders, klasse, afdeling en kantinediensten van ${SZ[s]}. Blijft: ${n} teams met spelers, betalingen, speeldata en prijzen.` : w === 'alles' ? `Weg: ${n} teams met spelers en betalingen, losse spelers, thuis en uit en kantinediensten van ${SZ[s]}. Blijft: speeldata, prijzen en het andere seizoen.` : '';
+    q('#b-leg').textContent = w === 'plan' ? `Weg: thuis en uit, tegenstanders, klasse, afdeling en kantinediensten van ${SZ[s]}. Blijft: ${n} teams met spelers, betalingen, speeldata en prijzen.` : w === 'alles' ? `Weg: ${n} teams met spelers en betalingen, losse spelers, thuis en uit en kantinediensten van ${SZ[s]}. Blijft: speeldata, prijzen en de andere seizoenen.` : '';
     q('#b-zeker').hidden = !w; q('#b-wis').disabled = !w || q('#b-typ').value.trim().toUpperCase() !== 'WISSEN';
   };
   for (const x of ['#b-wat', '#b-sz']) q(x).onchange = () => { q('#b-typ').value = ''; bij(); };
