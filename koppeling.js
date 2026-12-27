@@ -1,7 +1,7 @@
 // Verbindt de app met Supabase: inloggen, gegevens lezen en opslaan, en Excel-bestanden bewaren op het toestel.
 // © 2026 Ilja Lemmens
 {
-const VERSIE = '1.19.0', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
+const VERSIE = '1.20.0', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
 // Testversie: zet TEST op false zodra de app leidend wordt. Haal dan ook het blok TEST uit handleiding.html.
 const TEST = true;
 window.TPV_TEST = TEST;
@@ -47,9 +47,10 @@ const toegang = (async () => {
 })();
 
 function account(mail) {
-  const v = el('<footer id="account"><span></span><a href="handleiding.html">Handleiding</a><button type="button" id="a-ww">Wachtwoord wijzigen</button><button type="button" id="a-uit">Uitloggen</button><p class="recht">' + RECHT + '</p></footer>');
+  const v = el('<footer id="account"><span></span><a href="handleiding.html">Handleiding</a><button type="button" id="a-bu">Back-up en beheer</button><button type="button" id="a-ww">Wachtwoord wijzigen</button><button type="button" id="a-uit">Uitloggen</button><p class="recht">' + RECHT + '</p></footer>');
   v.querySelector('span').textContent = mail;
   v.querySelector('#a-uit').onclick = () => sb.auth.signOut({ scope: 'local' });
+  v.querySelector('#a-bu').onclick = beheer;
   v.querySelector('#a-ww').onclick = () => {
     const d = el(`<dialog id="wwdlg"><div class="sh"><h2 style="margin:0">Wachtwoord wijzigen</h2><button type="button">Sluiten</button></div><form class="sb"><label for="w-1">Nieuw wachtwoord</label><input id="w-1" type="password" autocomplete="new-password" minlength="10" required><label for="w-2">Nog een keer</label><input id="w-2" type="password" autocomplete="new-password" minlength="10" required><p class="mut">Minimaal 10 tekens.</p><button class="pri" type="submit">Opslaan</button><p role="status"></p></form></dialog>`);
     document.body.append(d); d.showModal(); d.onclose = () => d.remove(); d.querySelector('.sh button').onclick = () => d.close();
@@ -111,5 +112,77 @@ const downloads = {
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return { status: 'saved' };
   }
 };
+
+// Back-up, terugzetten en leegmaken. Voor elke grote wijziging wordt eerst een back-up gedownload.
+const SZ = { vj27: 'Voorjaar 2027', nj27: 'Najaar 2027' };
+const seizoenVan = (p, d) => { const n = deel(p), k = p.slice(n.length + 1); if (n === 'days') { const m = k.match(/^\d{4}-(\d\d)-\d\d$/); return m ? (+m[1] < 8 ? 'vj27' : 'nj27') : ''; } return d.season || 'vj27'; };
+const klok = (d) => new Date(d).toLocaleString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const telTeams = (docs) => Object.entries(SZ).map(([s, l]) => { const n = docs.filter((x) => deel(x.path) === 'teams' && seizoenVan(x.path, x.data) === s).length; return `${l}: ${n} ${n === 1 ? 'team' : 'teams'}`; }).join(', ');
+const alles = () => [...cache].filter(([p]) => p !== 'days/info-backup').map(([path, data]) => ({ path, data: structuredClone(data) }));
+const maakBestand = async (docs) => {
+  const nu = new Date(), p = (n) => String(n).padStart(2, '0');
+  await downloads.save({ filename: `TPV back-up ${nu.getFullYear()}-${p(nu.getMonth() + 1)}-${p(nu.getDate())} ${p(nu.getHours())}.${p(nu.getMinutes())}.json`, data: new Blob([JSON.stringify({ soort: 'tpv-backup', app: VERSIE, gemaakt: nu.toISOString(), docs }, null, 1)], { type: 'application/json' }) });
+};
+const noteer = () => db.doc('days/info-backup').set({ op: new Date().toISOString() }).catch((e) => console.error(e));
+// Maakt de database gelijk aan docs. Eerst schrijven, dan pas weghalen wat er niet meer bij hoort.
+async function maakGelijk(docs) {
+  const oud = new Map(alles().map((x) => [x.path, JSON.stringify(x.data)])), nieuw = new Set(docs.map((x) => x.path));
+  const zet = docs.filter((x) => oud.get(x.path) !== JSON.stringify(x.data)), weg = [...oud.keys()].filter((p) => !nieuw.has(p));
+  try { if (zet.length) goed(await sb.from('docs').upsert(zet)); for (let i = 0; i < weg.length; i += 100) goed(await sb.from('docs').delete().in('path', weg.slice(i, i + 100))); } finally { await laad(); meld(); }
+}
+function lees(tekst) {
+  let o; try { o = JSON.parse(tekst); } catch { return null; }
+  return o && o.soort === 'tpv-backup' && Array.isArray(o.docs) && o.docs.length && o.docs.every((x) => x && /^(teams|comps|days|solo)\/[\w.-]+$/.test(x.path) && x.data && typeof x.data === 'object' && !Array.isArray(x.data)) ? o : null;
+}
+// Planning wissen: teams, spelers en betalingen blijven, thuis/uit, indeling en kantinediensten gaan weg.
+const zonderPlanning = (docs, s) => docs.filter((x) => !(deel(x.path) === 'days' && seizoenVan(x.path, x.data) === s)).map((x) => {
+  if (seizoenVan(x.path, x.data) !== s) return x;
+  if (deel(x.path) === 'comps') return { ...x, data: { ...x.data, dates: (x.data.dates || []).filter((d) => !d.x) } };
+  if (deel(x.path) !== 'teams') return x;
+  const { tegen, verzet, knltb, ...d } = x.data;
+  return { ...x, data: { ...d, games: {}, loc: {}, klasse: '', afd: '', status: d.status === 'ingedeeld' ? 'ingeschreven' : d.status } };
+});
+const zonderSeizoen = (docs, s) => docs.filter((x) => !(['teams', 'solo', 'days'].includes(deel(x.path)) && seizoenVan(x.path, x.data) === s)).map((x) => deel(x.path) === 'comps' && seizoenVan(x.path, x.data) === s ? { ...x, data: { ...x.data, dates: (x.data.dates || []).filter((d) => !d.x) } } : x);
+
+function beheer() {
+  const op = cache.get('days/info-backup')?.op, dagen = op ? Math.floor((Date.now() - new Date(op)) / 864e5) : null;
+  let sz = 'vj27'; try { const z = localStorage.getItem('tpv-seizoen'); if (SZ[z]) sz = z; } catch { /* geen opslag */ }
+  const d = el(`<dialog id="budlg"><div class="sh"><h2 style="margin:0">Back-up en beheer</h2><button type="button">Sluiten</button></div><div class="sb">
+<p id="b-uit" class="dl" role="status" hidden></p>
+<h2>Back-up maken</h2><p class="${dagen === null || dagen > 30 ? 'warn' : 'mut'}">${op ? `Laatste back-up: ${klok(op)}.` : 'Er is nog geen back-up gemaakt.'}</p>
+<p class="mut">Je krijgt een bestand met alle teams, spelers, speeldagen, kantinediensten en prijzen van beide seizoenen. Er staan namen en mailadressen in, dus bewaar het op een veilige plek en stuur het niet rond.</p>
+<div class="acts"><button type="button" class="pri" id="b-maak">Back-up downloaden</button></div>
+<h2>Back-up terugzetten</h2><p class="mut">Alles in de app wordt vervangen door de back-up. Je ziet eerst wat erin zit.</p><label for="b-bestand">Back-upbestand</label><input type="file" id="b-bestand" accept=".json,application/json"><div id="b-voor"></div>
+<h2>Leegmaken</h2><p class="mut">Dit geldt voor iedereen die de app gebruikt. De app downloadt eerst een back-up.</p>
+<label for="b-sz">Seizoen</label><select id="b-sz">${Object.entries(SZ).map(([k, l]) => `<option value="${k}" ${k === sz ? 'selected' : ''}>${l}</option>`).join('')}</select>
+<label for="b-wat">Wat wil je wissen?</label><select id="b-wat"><option value="">Kies</option><option value="plan">Alleen de planning</option><option value="alles">Alle teams en de planning</option></select>
+<p class="mut" id="b-leg" style="margin-top:10px"></p><div id="b-zeker" hidden><label for="b-typ">Typ WISSEN om door te gaan</label><input id="b-typ" autocomplete="off" autocapitalize="characters"></div><div class="acts"><button type="button" id="b-wis" class="gevaar" disabled>Leegmaken</button></div></div></dialog>`);
+  const q = (x) => d.querySelector(x), uit = q('#b-uit');
+  document.body.append(d); d.showModal(); d.onclose = () => d.remove(); q('.sh button').onclick = () => d.close();
+  const zeg = (t, terug) => {
+    uit.hidden = false; uit.textContent = t; d.scrollTop = 0;
+    if (terug) { const b = el('<button type="button" style="display:block;margin-top:10px">Ongedaan maken</button>'); b.onclick = () => doe(b, async () => { await maakGelijk(terug); zeg('Alles staat weer zoals het was.'); }); uit.append(b); }
+  };
+  const doe = async (knop, f) => { knop.disabled = true; try { await laad(); await f(); } catch (e) { console.error(e); zeg('Dat lukte niet. Controleer je verbinding en probeer het opnieuw.'); } finally { knop.disabled = false; } };
+  q('#b-maak').onclick = (e) => doe(e.target, async () => { await maakBestand(alles()); await noteer(); zeg('De back-up is gemaakt. Kijk in je map Downloads.'); });
+  q('#b-bestand').onchange = async (e) => {
+    const f = e.target.files[0], v = q('#b-voor'); v.innerHTML = ''; if (!f) return;
+    const o = lees(await f.text()); if (!o) { v.append(el('<p class="warn" style="margin-top:10px">Dit is geen back-up van deze app.</p>')); return; }
+    const w = el(`<div><p style="margin-top:12px"><b>Back-up van ${klok(o.gemaakt)}</b><br>${telTeams(o.docs)}</p><p>Nu in de app<br>${telTeams(alles())}</p><div class="acts"><button type="button" class="pri">Deze back-up terugzetten</button></div></div>`);
+    w.querySelector('button').onclick = (x) => doe(x.target, async () => { const oud = alles(); await maakBestand(oud); await maakGelijk(o.docs); v.innerHTML = ''; e.target.value = ''; zeg('De back-up is teruggezet. Van de oude gegevens is eerst een back-up gedownload.', oud); });
+    v.append(w);
+  };
+  const bij = () => {
+    const w = q('#b-wat').value, s = q('#b-sz').value, n = alles().filter((x) => deel(x.path) === 'teams' && seizoenVan(x.path, x.data) === s).length;
+    q('#b-leg').textContent = w === 'plan' ? `Weg: thuis en uit, tegenstanders, klasse, afdeling en kantinediensten van ${SZ[s]}. Blijft: ${n} teams met spelers, betalingen, speeldata en prijzen.` : w === 'alles' ? `Weg: ${n} teams met spelers en betalingen, losse spelers, thuis en uit en kantinediensten van ${SZ[s]}. Blijft: speeldata, prijzen en het andere seizoen.` : '';
+    q('#b-zeker').hidden = !w; q('#b-wis').disabled = !w || q('#b-typ').value.trim().toUpperCase() !== 'WISSEN';
+  };
+  for (const x of ['#b-wat', '#b-sz']) q(x).onchange = () => { q('#b-typ').value = ''; bij(); };
+  q('#b-typ').oninput = bij;
+  q('#b-wis').onclick = (e) => doe(e.target, async () => {
+    const oud = alles(), s = q('#b-sz').value, w = q('#b-wat').value; await maakBestand(oud); await maakGelijk((w === 'plan' ? zonderPlanning : zonderSeizoen)(oud, s)); await noteer();
+    q('#b-wat').value = ''; q('#b-typ').value = ''; zeg(`${SZ[s]} is leeggemaakt. De back-up staat in je map Downloads.`, oud);
+  }).then(bij);
+}
 window.claude = { use: async (n) => { await toegang; return { db, downloads }[n] || null; } };
 }
