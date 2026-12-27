@@ -94,7 +94,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 6px 
 <div id="toast" role="status"></div>
 <script src="config.js"></script>
 <script src="lib/supabase.js"></script>
-<script src="koppeling.js?v=1.28.1"></script>
+<script src="koppeling.js?v=1.28.2"></script>
 <script>
 // Maakt de Excel-export: neemt het clubbestand als basis en bouwt de tabbladen met teams, speeldagen en kosten
 // opnieuw op in clubstijl. Andere tabbladen blijven staan. opt: {najaar, titel, datum, logo, plans, dagen, speelt}
@@ -542,14 +542,18 @@ const hier=d=>[...here(d,'tennis'),...here(d,'padel'),...gasten(d)],wie=(d,k)=>{
 const telling=()=>{const c={};for(const x of allDates())for(const[k]of ROL){const t=wie(x.d,k);if(t)c[t.id]=(c[t.id]||0)+1}return c};
 const dagdoc=d=>{const{id,...o}=days[d]||{};return o};
 const dienst=d=>ROL.map(([k,l])=>[l,tnaam(wie(d,k))]).filter(x=>x[1]);
+// In het weekend: liefst een team dat vroeg begint laten openen (9.30 uur) en een team dat later begint of lang speelt laten afsluiten (vanaf 12.30 uur).
+// Tennis telt mee met de tijd van de KNLTB, anders met 10.00 uur. Tennis duurt lang en mag dus ook afsluiten. 0 = past goed, 1 = past minder.
+const begintijd=(t,d)=>t.sport==='padel'?starttijd(t,d)||t.tegen?.[d]?.u||'':t.tegen?.[d]?.u||'10.00';
+const straf=(d,k,t)=>{if(!weekend(d)||k==='steun')return 0;const u=parseFloat(begintijd(t,d).replace(':','.'));if(!u)return 0;return k==='open'?+(u>=11.3):+(t.sport==='padel'&&u<11.3)};
 function verdeel(){const c=telling(),rc={},out={};for(const x of allDates())for(const[k]of ROL){const t=wie(x.d,k);if(t)rc[t.id+k]=(rc[t.id+k]||0)+1}
 for(const x of allDates()){const l=hier(x.d);if(!l.length)continue;const o=dagdoc(x.d),bezet=new Set(ROL.map(([k])=>o[k]).filter(Boolean));let nw=false;
 // Eerst openen en afsluiten, ondersteunen alleen als er dan nog een team over is.
 for(const[k]of rollen(x.d).sort((a,b)=>(a[0]==='steun')-(b[0]==='steun'))){if(wie(x.d,k))continue;let q=l.filter(t=>!bezet.has(t.id));if(!q.length){if(l.length>1||k==='steun')continue;q=[...l]}// één team thuis: dat opent en sluit
-q.sort((a,b)=>(c[a.id]||0)-(c[b.id]||0)||(rc[a.id+k]||0)-(rc[b.id+k]||0)||a.id.localeCompare(b.id));const t=q[0];o[k]=t.id;bezet.add(t.id);c[t.id]=(c[t.id]||0)+1;rc[t.id+k]=(rc[t.id+k]||0)+1;nw=true}
+q.sort((a,b)=>straf(x.d,k,a)-straf(x.d,k,b)||(c[a.id]||0)-(c[b.id]||0)||(rc[a.id+k]||0)-(rc[b.id+k]||0)||a.id.localeCompare(b.id));const t=q[0];o[k]=t.id;bezet.add(t.id);c[t.id]=(c[t.id]||0)+1;rc[t.id+k]=(rc[t.id+k]||0)+1;nw=true}
 if(nw)out[x.d]=o}
 // bijschaven: wie 2 of meer diensten meer heeft dan een ander thuisteam, geeft er een af
-for(let n=0,door=true;door&&n<200;n++){door=false;for(const d in out)for(const[k]of ROL){const o=out[d];if(wie(d,k)||!o[k])continue;const q=hier(d).filter(t=>!ROL.some(([z])=>o[z]===t.id)).sort((a,b)=>(c[a.id]||0)-(c[b.id]||0))[0];if(q&&c[o[k]]-(c[q.id]||0)>1){c[o[k]]--;c[q.id]=(c[q.id]||0)+1;o[k]=q.id;door=true}}}
+for(let n=0,door=true;door&&n<200;n++){door=false;for(const d in out)for(const[k]of ROL){const o=out[d];if(wie(d,k)||!o[k])continue;const nu=allT.find(t=>t.id===o[k]),q=hier(d).filter(t=>!ROL.some(([z])=>o[z]===t.id)&&straf(d,k,t)<=(nu?straf(d,k,nu):1)).sort((a,b)=>(c[a.id]||0)-(c[b.id]||0))[0];if(q&&c[o[k]]-(c[q.id]||0)>1){c[o[k]]--;c[q.id]=(c[q.id]||0)+1;o[k]=q.id;door=true}}}
 return out}
 const dagen=()=>allDates().map(x=>({d:x.d,tennis:here(x.d,'tennis').map(tnaam),klimmen:teams.filter(t=>klim(t,x.d)).map(t=>tnaam(t)+' ('+park(t,x.d).replace(/ in .*/,'')+')'),padel:home(x.d,'padel').map(tnaam),open:tnaam(wie(x.d,'open')),steun:tnaam(wie(x.d,'steun')),sluit:tnaam(wie(x.d,'sluit')),kantine:days[x.d]?.kantine||''}));
 const exTeams=()=>teams.map(t=>({...t,tins:tinsVan(t),fee:feeVan(t),groep:tgroep(t),knr:(t.knltb||'').split('|')[1]||''}));
@@ -745,7 +749,7 @@ if(n){games[n]=i.w;if(!o.nieuw.includes(n))o.nieuw.push(n);const c=comp(t),da=o.
 o.T[t.id]={games,loc,verzet:vz}}
 const oud=vzZet({T:o.T,G:{},C:o.C}),dd={};const doc=d=>{if(!dd[d]){dd[d]=dagdoc(d);o.G[d]={...dd[d]};days[d]={...o.G[d],id:d}}return o.G[d]},zet=(d,k,v)=>{doc(d)[k]=v;days[d]={...o.G[d],id:d}};
 // Kies het team met de minste diensten dat die dag thuis speelt en nog niets doet.
-const kies=(d,k)=>{const l=hier(d),b=new Set(ROL.map(([z])=>days[d]?.[z]).filter(Boolean)),c=telling(),q=l.filter(t=>!b.has(t.id)).sort((a,b)=>(c[a.id]||0)-(c[b.id]||0));if(q.length)return q[0].id;if(k==='steun')return'';if(l.length===1)return l[0].id;const s=days[d]?.steun;if(s&&l.some(t=>t.id===s)){zet(d,'steun','');return s}return''};
+const kies=(d,k)=>{const l=hier(d),b=new Set(ROL.map(([z])=>days[d]?.[z]).filter(Boolean)),c=telling(),q=l.filter(t=>!b.has(t.id)).sort((a,b)=>straf(d,k,a)-straf(d,k,b)||(c[a.id]||0)-(c[b.id]||0));if(q.length)return q[0].id;if(k==='steun')return'';if(l.length===1)return l[0].id;const s=days[d]?.steun;if(s&&l.some(t=>t.id===s)){zet(d,'steun','');return s}return''};
 const orde=[['open'],['sluit'],['steun']].map(x=>x[0]);
 if(o.D){const l=hier(o.D),r=orde.filter(k=>weg.has(days[o.D]?.[k]));if(r.length){const wie0=Object.fromEntries(r.map(k=>[k,days[o.D][k]]));r.forEach(k=>zet(o.D,k,''));
 if(l.length){o.wasOpen=team(wie0.open);o.vrij=r;o.over=l;for(const k of r)zet(o.D,k,VZ.rol[k]??kies(o.D,k))}
@@ -800,7 +804,7 @@ sheet('Mail alle aanvoerders',`${ALLEEN[S.season]?'':`<div class="tabs" role="gr
 mailk(k){const b=MBER[k],z=sorted().filter(t=>(!ML.s||t.sport===ML.s)&&b.wie(t)),l=adressenVan(z),m=b.m?b.m():{o:'',x:''};ML={...ML,k,l};S.open={k:'form',ma:2};
 sheet(b.t,`${k==='brief'?briefVak():''}<div class="doos"><b>Aan: ${z.length} ${z.length===1?'team':'teams'}</b><small>${l.length} ${l.length===1?'mailadres':'mailadressen'}, in BCC. De aanvoerders zien elkaars adres niet.</small></div>${m.mis?`<p class="warn" style="margin-top:12px">${m.mis}</p>`:''}<label for="mo">Onderwerp</label><input id="mo" value="${esc(m.o)}"><label for="mb">Bericht</label><textarea id="mb" rows="${k==='leeg'?8:13}">${esc(m.x)}</textarea><p class="mut" id="mlang" style="margin-top:8px" hidden>Deze mail is te lang om in één keer te openen. De tekst wordt gekopieerd, plak hem in de mail die opent.</p><div class="acts">${l.length?'<a id="ma" class="btn pri" href="#">Open in mailapp</a>':''}<button data-a="copymb">Kopieer tekst</button>${l.length?'<button data-a="allmail">Kopieer adressen</button>':''}<button data-a="mailallen" data-id="${ML.s}">Terug</button></div>`);maLink();$('dlg').scrollTop=0},
 copymb(){copy($('mb').value)},
-async briefmaak(_,b){b.disabled=true;b.textContent='Bezig…';try{if(!window.jspdf)await laad('lib/jspdf.min.js');if(!window.maakBrief)await laad('brief.js?v=1.28.1');const g=briefData(ML.s),r=await window.maakBrief(g),n=`Aanvoerdersbrief ${mz()} 2027${g.wie.length===1?' '+g.wie[0]:''}.pdf`;BRIEF={n,f:new File([r.blob],n,{type:'application/pdf'})};
+async briefmaak(_,b){b.disabled=true;b.textContent='Bezig…';try{if(!window.jspdf)await laad('lib/jspdf.min.js');if(!window.maakBrief)await laad('brief.js?v=1.28.2');const g=briefData(ML.s),r=await window.maakBrief(g),n=`Aanvoerdersbrief ${mz()} 2027${g.wie.length===1?' '+g.wie[0]:''}.pdf`;BRIEF={n,f:new File([r.blob],n,{type:'application/pdf'})};
 $('bklaar').innerHTML=`<div class="doos" style="margin-top:12px"><b>De brief is klaar</b><small>${r.n} pagina's</small></div><div class="acts"><button class="pri" data-a="briefsla">Opslaan</button><a class="btn" href="${URL.createObjectURL(BRIEF.f)}" target="_blank" rel="noopener">Bekijken</a>${kanDelen([BRIEF.f])?'<button data-a="briefdeel">Delen</button>':''}</div>`;b.textContent='Opnieuw maken';b.classList.remove('pri')}catch(e){console.error(e);toast('De brief maken lukte niet. Controleer je verbinding en probeer het opnieuw.');b.textContent='Maak de pdf'}b.disabled=false},
 async briefsla(){try{dl??=await claude.use('downloads');await dl.save({filename:BRIEF.n,data:BRIEF.f});toast('Pdf opgeslagen')}catch(e){console.error(e);toast('Opslaan lukte niet')}},
 async briefdeel(){try{await navigator.share({files:[BRIEF.f],title:BRIEF.n})}catch(e){if(e.name!=='AbortError')toast('Delen lukt hier niet')}},allmail(){copy(ML.l.join('; '))},kampioen(i){const t=team(i),v=!t.kampioen;upd('teams/'+i,{kampioen:v},v?t.name+' is kampioen 🏆':t.name+' is geen kampioen meer',()=>upd('teams/'+i,{kampioen:!v}))},vink(i,b){const t=teams.find(x=>x.id===i),k=b.dataset.k;upd('teams/'+i,{[k]:!t[k]})},
