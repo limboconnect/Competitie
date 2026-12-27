@@ -31,6 +31,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.15.0** (27 december 2026): alle schermen in dezelfde stijl als Kosten, met cijfers bovenaan en kaders per groep
 - **1.14.0** (27 december 2026): lunch voor de jeugd in de berekening, Kosten vernieuwd met vier tabbladen
 - **1.13.0** (27 december 2026): prijzen van blikken, koffie en KNLTB aanpasbaar, bijdrage per competitie met berekening of eigen bedrag
 - **1.12.0** (27 december 2026): lege inhaaldagen achteraan, tot er een wedstrijd op staat
