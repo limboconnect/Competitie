@@ -31,6 +31,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.19.0** (27 december 2026): indeling inlezen met het Excel-bestand van MijnKNLTB
 - **1.18.0** (27 december 2026): inschrijving bij de KNLTB nakijken met de pagina Inschrijving uit MijnKNLTB
 - **1.17.0** (27 december 2026): KNLTB-teams koppelen op naam van de aanvoerder, met de pagina Teams uit MijnKNLTB
 - **1.16.0** (27 december 2026): indeling inlezen uit gekopieerde tekst van MijnKNLTB, met tegenstander en begintijd
