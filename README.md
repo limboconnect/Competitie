@@ -31,6 +31,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.24.0** (27 december 2026): zien wie er in de app is en wie iets het laatst wijzigde. Voer hiervoor `supabase/setup.sql` opnieuw uit; bestaande gegevens blijven staan
 - **1.23.1** (27 december 2026): maximum aantal teams voor de zomer
 - **1.23.0** (27 december 2026): zomercompetitie padel 2027, met gedeelde kantinedienst in juni
 - **1.22.0** (27 december 2026): kampioenen aanvinken, met aantal personen en eigen tabblad in de Excel

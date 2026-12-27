@@ -18,12 +18,32 @@ $$;
 revoke all on function public.is_leiding() from public, anon;
 grant execute on function public.is_leiding() to authenticated;
 
+-- De naam die de anderen zien. Leeg = afgeleid van het mailadres. Iedereen past zijn eigen naam aan in de app.
+alter table public.leiding add column if not exists naam text;
+create or replace function public.wie_ben_ik()
+returns text language sql stable security definer set search_path = '' as $$
+  select coalesce(nullif(l.naam, ''), initcap((regexp_split_to_array(l.email, '[@._+-]'))[1]))
+  from public.leiding l where l.email = lower(coalesce(auth.jwt() ->> 'email', ''));
+$$;
+revoke all on function public.wie_ben_ik() from public, anon;
+grant execute on function public.wie_ben_ik() to authenticated;
+create or replace function public.zet_naam(p_naam text)
+returns text language plpgsql security definer set search_path = '' as $$
+begin
+  update public.leiding set naam = left(btrim(p_naam), 30) where email = lower(coalesce(auth.jwt() ->> 'email', ''));
+  return public.wie_ben_ik();
+end $$;
+revoke all on function public.zet_naam(text) from public, anon;
+grant execute on function public.zet_naam(text) to authenticated;
+
 -- Alle gegevens: teams, speeldagen, kantinedienst, losse spelers en het Excel-document.
 create table if not exists public.docs (
   path text primary key,
   data jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now()
 );
+-- Wie heeft dit onderdeel het laatst gewijzigd?
+alter table public.docs add column if not exists door text;
 alter table public.docs enable row level security;
 revoke all on public.docs from anon;
 grant select, insert, update, delete on public.docs to authenticated;
@@ -38,7 +58,7 @@ create policy "leiding wijzigt" on public.docs for update to authenticated using
 create policy "leiding verwijdert" on public.docs for delete to authenticated using ((select public.is_leiding()));
 
 create or replace function public.docs_tijd() returns trigger language plpgsql set search_path = '' as $$
-begin new.updated_at := now(); return new; end $$;
+begin new.updated_at := now(); new.door := public.wie_ben_ik(); return new; end $$;
 drop trigger if exists docs_tijd on public.docs;
 create trigger docs_tijd before insert or update on public.docs for each row execute function public.docs_tijd();
 
@@ -51,6 +71,12 @@ begin
 end $$;
 revoke all on function public.doc_wijzig(text, jsonb) from public, anon;
 grant execute on function public.doc_wijzig(text, jsonb) to authenticated;
+
+-- Wie is er nu in de app? Alleen de leiding kan dit kanaal lezen. Er wordt niets bewaard.
+drop policy if exists "leiding ziet wie er is" on realtime.messages;
+drop policy if exists "leiding meldt zich" on realtime.messages;
+create policy "leiding ziet wie er is" on realtime.messages for select to authenticated using ((select realtime.topic()) = 'aanwezig' and (select public.is_leiding()));
+create policy "leiding meldt zich" on realtime.messages for insert to authenticated with check ((select realtime.topic()) = 'aanwezig' and (select public.is_leiding()));
 
 -- Wijzigingen van een ander meteen op ieders scherm.
 do $$ begin

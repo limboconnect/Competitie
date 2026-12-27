@@ -1,7 +1,7 @@
 // Verbindt de app met Supabase: inloggen, gegevens lezen en opslaan, en Excel-bestanden bewaren op het toestel.
 // © 2026 Ilja Lemmens
 {
-const VERSIE = '1.23.1', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
+const VERSIE = '1.24.0', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
 // Testversie: zet TEST op false zodra de app leidend wordt. Haal dan ook het blok TEST uit handleiding.html.
 const TEST = true;
 window.TPV_TEST = TEST;
@@ -43,14 +43,51 @@ const toegang = (async () => {
   open = true; poort.remove();
   sb.auth.onAuthStateChange((g) => { if (g === 'SIGNED_OUT') location.reload(); });
   account(sessie.user.email);
+  aanwezig(sessie.user);
   return true;
 })();
 
+// Wie is er nu in de app? Dat loopt via een besloten kanaal en wordt nergens bewaard.
+// Zolang het nieuwe setup.sql nog niet is uitgevoerd, blijft dit onderdeel gewoon weg.
+let ik = '', mijn = '', hier = [], kanaal = null;
+const opsom = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} en ${l.at(-1)}`);
+function toonHier() {
+  const balk = document.querySelector('#samen'), voet = document.querySelector('#a-hier');
+  if (balk) { balk.hidden = !hier.length; balk.querySelector('span').textContent = `Ook in de app: ${opsom(hier)}`; }
+  if (voet) voet.textContent = ik ? `Nu in de app: ${hier.length ? opsom(['jij', ...hier]) : 'alleen jij'}` : '';
+}
+async function aanwezig(user) {
+  const { data, error } = await sb.rpc('wie_ben_ik'); if (error || !data) return;
+  ik = data; mijn = user.id || user.email;
+  document.querySelector('main').before(el('<p id="samen" role="status" hidden><i></i><span></span></p>')); toonHier();
+  await sb.realtime.setAuth();
+  kanaal = sb.channel('aanwezig', { config: { private: true, presence: { key: mijn } } });
+  let klaar = false, timer = 0;
+  const meldMij = () => { if (klaar && !document.hidden) kanaal.track({ naam: ik }); };
+  kanaal.on('presence', { event: 'sync' }, () => {
+    hier = Object.entries(kanaal.presenceState()).filter(([k]) => k !== mijn).map(([, l]) => String(l.at(-1)?.naam || '').slice(0, 30)).filter(Boolean).sort((a, b) => a.localeCompare(b)); toonHier();
+  }).subscribe((s) => { klaar = s === 'SUBSCRIBED'; if (klaar) meldMij(); else { hier = []; toonHier(); } });
+  // Wie de app twee minuten niet in beeld heeft, telt niet meer mee.
+  document.addEventListener('visibilitychange', () => { clearTimeout(timer); if (document.hidden) timer = setTimeout(() => klaar && kanaal.untrack(), 120000); else meldMij(); });
+}
+function mijnNaam() {
+  const d = el('<dialog id="nmdlg"><div class="sh"><h2 style="margin:0">Mijn naam</h2><button type="button">Sluiten</button></div><form class="sb"><p class="mut">Deze naam zien de anderen als je in de app bent of iets wijzigt.</p><label for="n-1">Naam</label><input id="n-1" maxlength="30" required autocomplete="given-name"><div class="acts"><button class="pri" type="submit">Opslaan</button></div><p role="status"></p></form></dialog>');
+  document.body.append(d); d.querySelector('input').value = ik; d.showModal(); d.onclose = () => d.remove(); d.querySelector('.sh button').onclick = () => d.close();
+  d.querySelector('form').onsubmit = async (e) => {
+    e.preventDefault(); const naam = d.querySelector('input').value.trim(); if (!naam) return;
+    const { data, error } = await sb.rpc('zet_naam', { p_naam: naam });
+    if (error || !data) { d.querySelector('[role=status]').textContent = 'Dat lukte niet. Controleer je verbinding en probeer het opnieuw.'; return; }
+    ik = data; if (kanaal) kanaal.track({ naam: ik }); toonHier(); d.close();
+  };
+}
+
 function account(mail) {
-  const v = el('<footer id="account"><span></span><a href="handleiding.html">Handleiding</a><button type="button" id="a-bu">Back-up en beheer</button><button type="button" id="a-ww">Wachtwoord wijzigen</button><button type="button" id="a-uit">Uitloggen</button><p class="recht">' + RECHT + '</p></footer>');
+  const v = el('<footer id="account"><span></span><a href="handleiding.html">Handleiding</a><button type="button" id="a-nm">Mijn naam</button><button type="button" id="a-bu">Back-up en beheer</button><button type="button" id="a-ww">Wachtwoord wijzigen</button><button type="button" id="a-uit">Uitloggen</button><p class="recht">' + RECHT + '</p></footer>');
   v.querySelector('span').textContent = mail;
   v.querySelector('#a-uit').onclick = () => sb.auth.signOut({ scope: 'local' });
   v.querySelector('#a-bu').onclick = beheer;
+  v.querySelector('#a-nm').onclick = () => (ik ? mijnNaam() : alert('Dit werkt zodra de beheerder de database heeft bijgewerkt.'));
+  v.prepend(el('<p id="a-hier" class="recht"></p>'));
   v.querySelector('#a-ww').onclick = () => {
     const d = el(`<dialog id="wwdlg"><div class="sh"><h2 style="margin:0">Wachtwoord wijzigen</h2><button type="button">Sluiten</button></div><form class="sb"><label for="w-1">Nieuw wachtwoord</label><input id="w-1" type="password" autocomplete="new-password" minlength="10" required><label for="w-2">Nog een keer</label><input id="w-2" type="password" autocomplete="new-password" minlength="10" required><p class="mut">Minimaal 10 tekens.</p><button class="pri" type="submit">Opslaan</button><p role="status"></p></form></dialog>`);
     document.body.append(d); d.showModal(); d.onclose = () => d.remove(); d.querySelector('.sh button').onclick = () => d.close();
@@ -65,7 +102,10 @@ function account(mail) {
 }
 
 // Gegevens: alles staat in de tabel docs, met een pad zoals teams/padel-01.
-const cache = new Map(), luister = [];
+const cache = new Map(), meta = new Map(), luister = [];
+const merk = (p, r) => { if (r && r.updated_at) meta.set(p, { op: r.updated_at, door: r.door || '' }); };
+const merkMij = (p) => meta.set(p, { op: new Date().toISOString(), door: ik });
+window.TPV_LAATST = (p) => meta.get(p);
 let geladen = null;
 const deel = (p) => p.slice(0, p.indexOf('/'));
 const snap = (n) => ({ docs: [...cache].filter(([p]) => deel(p) === n).map(([p, d]) => ({ id: p.slice(n.length + 1), exists: true, data: () => structuredClone(d) })) });
@@ -74,16 +114,16 @@ const goed = ({ data, error }) => { if (error) throw error; return data; };
 async function laad() {
   const rijen = [];
   for (let i = 0; ; i += 1000) {
-    const d = goed(await sb.from('docs').select('path,data').not('path', 'like', 'files/%').order('path').range(i, i + 999));
+    const d = goed(await sb.from('docs').select('*').not('path', 'like', 'files/%').order('path').range(i, i + 999));
     rijen.push(...d); if (d.length < 1000) break;
   }
-  cache.clear(); for (const r of rijen) cache.set(r.path, r.data);
+  cache.clear(); meta.clear(); for (const r of rijen) { cache.set(r.path, r.data); merk(r.path, r); }
 }
 function volg() {
   let eerder = false;
   sb.channel('docs').on('postgres_changes', { event: '*', schema: 'public', table: 'docs' }, (w) => {
     const p = (w.new && w.new.path) || (w.old && w.old.path); if (!p || p.startsWith('files/')) return;
-    if (w.eventType === 'DELETE') cache.delete(p); else cache.set(p, w.new.data);
+    if (w.eventType === 'DELETE') { cache.delete(p); meta.delete(p); } else { cache.set(p, w.new.data); merk(p, w.new); }
     meld(deel(p));
   }).subscribe((s) => { if (s === 'SUBSCRIBED') { if (eerder) ververs(); eerder = true; } });
   // Een telefoon verbreekt de verbinding op de achtergrond: bij terugkomen alles opnieuw ophalen.
@@ -101,8 +141,8 @@ const db = {
   }),
   doc: (p) => ({
     async get() { const d = goed(await sb.from('docs').select('data').eq('path', p).maybeSingle()); return { exists: !!d, data: () => d && d.data }; },
-    async set(d) { goed(await sb.from('docs').upsert({ path: p, data: d })); if (!p.startsWith('files/')) { cache.set(p, structuredClone(d)); meld(deel(p)); } },
-    async update(d) { goed(await sb.rpc('doc_wijzig', { p_path: p, p_data: d })); cache.set(p, { ...cache.get(p), ...structuredClone(d) }); meld(deel(p)); },
+    async set(d) { goed(await sb.from('docs').upsert({ path: p, data: d })); if (!p.startsWith('files/')) { cache.set(p, structuredClone(d)); merkMij(p); meld(deel(p)); } },
+    async update(d) { goed(await sb.rpc('doc_wijzig', { p_path: p, p_data: d })); cache.set(p, { ...cache.get(p), ...structuredClone(d) }); merkMij(p); meld(deel(p)); },
     async delete() { goed(await sb.from('docs').delete().eq('path', p)); if (cache.delete(p)) meld(deel(p)); }
   })
 };
@@ -157,11 +197,28 @@ const zonderPlanning = (docs, s) => zonderDiensten(docs, s).map((x) => {
 });
 const zonderSeizoen = (docs, s) => zonderDiensten(docs, s).filter((x) => !(['teams', 'solo'].includes(deel(x.path)) && seizoenVan(x.path, x.data) === s)).map((x) => (deel(x.path) === 'comps' && seizoenVan(x.path, x.data) === s ? zonderExtra(x) : x));
 
+// De laatste wijzigingen, voor in het beheervenster.
+function wijzigingen() {
+  const dag = (d) => new Date(`${d}T12:00`).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' });
+  const naam = (p) => {
+    const n = deel(p), k = p.slice(n.length + 1), d = cache.get(p) || {};
+    if (n === 'teams') return `Team ${d.name || ''}, ${d.sport || ''} ${(SZ[d.season || 'vj27'] || '').toLowerCase()}`;
+    if (n === 'solo') return `Losse speler ${d.name || ''}`;
+    if (n === 'comps') return `Speeldata ${d.sport || ''} ${{ do: 'donderdag', vr: 'vrijdag', za: 'zaterdag', zo: 'zondag' }[d.day || p.split('-').at(-1)] || ''}, ${(SZ[d.season || 'vj27'] || '').toLowerCase()}`;
+    if (/^\d{4}-/.test(k)) return `Kantinedienst ${dag(k)}`;
+    if (k === 'info-algemeen') return 'Sleutel en envelop, handtekening';
+    return `Prijzen en betaalgegevens, ${(SZ[k.slice(5)] || '').toLowerCase()}`;
+  };
+  const l = [...meta].filter(([p]) => p !== 'days/info-backup' && cache.has(p)).sort((a, b) => new Date(b[1].op) - new Date(a[1].op)).slice(0, 10), v = el('<div class="vak"></div>');
+  for (const [p, m] of l) { const r = el('<div class="line"><span><b></b><br><span class="mut"></span></span></div>'); r.querySelector('b').textContent = naam(p); r.querySelector('.mut').textContent = `${m.door ? `${m.door}, ` : ''}${klok(m.op)}`; v.append(r); }
+  return v;
+}
 function beheer() {
   const op = cache.get('days/info-backup')?.op, dagen = op ? Math.floor((Date.now() - new Date(op)) / 864e5) : null;
   let sz = 'vj27'; try { const z = localStorage.getItem('tpv-seizoen'); if (SZ[z]) sz = z; } catch { /* geen opslag */ }
   const d = el(`<dialog id="budlg"><div class="sh"><h2 style="margin:0">Back-up en beheer</h2><button type="button">Sluiten</button></div><div class="sb">
 <p id="b-uit" class="dl" role="status" hidden></p>
+<details id="b-log"><summary>Laatste wijzigingen</summary></details>
 <h2>Back-up maken</h2><p class="${dagen === null || dagen > 30 ? 'warn' : 'mut'}">${op ? `Laatste back-up: ${klok(op)}.` : 'Er is nog geen back-up gemaakt.'}</p>
 <p class="mut">Je krijgt een bestand met alle teams, spelers, speeldagen, kantinediensten en prijzen van alle seizoenen. Er staan namen en mailadressen in, dus bewaar het op een veilige plek en stuur het niet rond.</p>
 <div class="acts"><button type="button" class="pri" id="b-maak">Back-up downloaden</button></div>
@@ -171,6 +228,7 @@ function beheer() {
 <label for="b-wat">Wat wil je wissen?</label><select id="b-wat"><option value="">Kies</option><option value="plan">Alleen de planning</option><option value="alles">Alle teams en de planning</option></select>
 <p class="mut" id="b-leg" style="margin-top:10px"></p><div id="b-zeker" hidden><label for="b-typ">Typ WISSEN om door te gaan</label><input id="b-typ" autocomplete="off" autocapitalize="characters"></div><div class="acts"><button type="button" id="b-wis" class="gevaar" disabled>Leegmaken</button></div></div></dialog>`);
   const q = (x) => d.querySelector(x), uit = q('#b-uit');
+  q('#b-log').append(wijzigingen());
   document.body.append(d); d.showModal(); d.onclose = () => d.remove(); q('.sh button').onclick = () => d.close();
   const zeg = (t, terug) => {
     uit.hidden = false; uit.textContent = t; d.scrollTop = 0;
