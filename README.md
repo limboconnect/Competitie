@@ -31,6 +31,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.25.6** (27 december 2026): najaar maximaal 8 tennisteams op vrijdag
 - **1.25.5** (27 december 2026): maximum aantal teams ook voor het najaar
 - **1.25.4** (27 december 2026): beschikbare plekken met een vakje per team
 - **1.25.3** (27 december 2026): balk Testversie weg van het startscherm
