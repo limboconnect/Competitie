@@ -90,7 +90,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 6px 
 <div id="toast" role="status"></div>
 <script src="config.js"></script>
 <script src="lib/supabase.js"></script>
-<script src="koppeling.js?v=1.11.0"></script>
+<script src="koppeling.js?v=1.11.1"></script>
 <script>
 // Maakt de Excel-export: neemt het clubbestand als basis en bouwt de tabbladen met teams, speeldagen en kosten
 // opnieuw op in clubstijl. Andere tabbladen blijven staan. opt: {najaar, titel, datum, logo, plans, dagen, speelt}
@@ -560,7 +560,7 @@ const kies=(d,k)=>{const l=hier(d),b=new Set(ROL.map(([z])=>days[d]?.[z]).filter
 const orde=[['open'],['sluit'],['steun']].map(x=>x[0]);
 if(o.D){const l=hier(o.D),r=orde.filter(k=>weg.has(days[o.D]?.[k]));if(r.length){const wie0=Object.fromEntries(r.map(k=>[k,days[o.D][k]]));r.forEach(k=>zet(o.D,k,''));
 if(l.length){o.wasOpen=team(wie0.open);o.vrij=r;o.over=l;for(const k of r)zet(o.D,k,VZ.rol[k]??kies(o.D,k))}
-else{o.leeg=true;for(const k of r){const t=wie0[k],n=gr.find(g=>g.l.some(i=>i.id===t))?.nw;if(n&&!days[n]?.[k]&&hier(n).some(x=>x.id===t))zet(n,k,t)}}}}
+else{o.wasOpen=team(wie0.open);o.leeg=true;for(const k of r){const t=wie0[k],n=gr.find(g=>g.l.some(i=>i.id===t))?.nw;if(n&&!days[n]?.[k]&&hier(n).some(x=>x.id===t))zet(n,k,t)}}}}
 for(const n of o.nieuw)if(hier(n).length)for(const k of orde)if(!wie(n,k)&&rollen(n).some(z=>z[0]===k)){const v=kies(n,k);if(v)zet(n,k,v)}
 o.tekst=vzTekst(o,gr);o.dienst=Object.fromEntries([o.D,...o.nieuw].filter(Boolean).map(d=>[d,diensten(d)]));
 for(const[d,v]of Object.entries(dd))days[d]={...v,id:d};vzZet({T:oud.T,G:{},C:oud.C});return o}
@@ -568,7 +568,9 @@ const dregel=(d,l)=>l.map(k=>`- ${k.l}${k.t?', '+k.t:''}: ${k.n} (${k.s})`);
 function vzTekst(o,gr){const L=[`🔄 *Wijziging competitie*`,''];for(const g of gr)for(const i of g.l){const t=team(i.id);L.push(`- ${knaam(t)} (${t.sport}), ${i.w} op ${fmt(i.oor)}: ${g.nw===i.oor?'gaat toch door':g.nw?'verplaatst naar *'+fmt(g.nw)+'*':'gaat niet door, de nieuwe datum volgt'}`)}
 const op=[];if(o.leeg)L.push('',`☕ De kantinedienst op ${fmt(o.D)} vervalt.`);else if(o.vrij.length){const l=diensten(o.D);op.push(...l);L.push('',`☕ *Kantinedienst ${fmt(o.D)} is nu*`,...dregel(o.D,l))}
 for(const n of [...o.nieuw].sort()){const l=diensten(n);if(o.G[n]&&l.length){op.push(...l);L.push('',`☕ *Kantinedienst ${fmt(n)}*`,...dregel(n,l))}}
-if(op.some(k=>/openen/i.test(k.l)))L.push('','_'+OPEN()+'_');const a=o.wasOpen,b=wie(o.D,'open');if(a&&b&&a!==b)L.push(`_Heeft ${knaam(a)} de sleutel en envelop al? Geef ze dan door aan ${knaam(b)}._`);return L.join('\n')}
+if(op.some(k=>/openen/i.test(k.l)))L.push('','_'+OPEN()+'_');const a=o.wasOpen,b=wie(o.D,'open');if(a&&b&&a!==b)L.push(`_Heeft ${knaam(a)} de sleutel en envelop al? Geef ze dan door aan ${knaam(b)}._`);
+// Alleen de naam in het groepsbericht, het adres kan privé zijn.
+if(a&&o.leeg)L.push(`_Heeft ${knaam(a)} de sleutel en envelop al? Lever ze dan weer in${plek('inleveren')?' bij '+plek('inleveren').split(',')[0].trim():''}._`);return L.join('\n')}
 function vzScherm(){const p=vzPlan(),gr=vzGroepen(),y=$('dlg').scrollTop,een=!VZ.af&&team(VZ.items[0].id),sp=uniq(VZ.items.map(i=>team(i.id).sport)),i0=VZ.items[0];S.open={k:'form',vz:1};
 sheet(een?een.name+' verplaatsen':'Speeldag afgelast',`<p>${een?`${cap(i0.w)}wedstrijd van ${fmt(i0.oor)}${i0.van&&i0.van!==i0.oor?', nu op '+fmt(i0.van):''}.`:`${cap(fmt(i0.van))}. Dit geldt voor de thuiswedstrijden. Een uitwedstrijd verplaats je bij het team zelf.`}</p>
 ${sp.length>1?`<p style="margin-bottom:6px"><b>Wat gaat niet door?</b></p><div class="chips">${[['','Alles'],['tennis','Tennis'],['padel','Padel']].map(([k,l])=>`<button data-a="vzsport" data-id="${k}" aria-pressed="${VZ.sport===k}">${l}</button>`).join('')}</div>`:''}
@@ -584,7 +586,7 @@ afgelast(d){VZ={dag:d,af:true,sport:'',items:home(d).map(t=>vzItem(t,d)),keuze:{
 vzsport(i){VZ.sport=i;VZ.rol={};vzScherm()},vzterug(){A.day(VZ.dag)},
 async vzok(_,b){for(const g of vzGroepen()){if(VZ.keuze[g.k]==='ander'&&!g.nw)return toast('Kies eerst de nieuwe datum');if(g.nw&&g.l.some(i=>g.nw===i.van||g.nw!==i.oor&&speelt(team(i.id),g.nw)))return toast('Op '+kort(g.nw)+' speelt '+(g.l.length>1?'een van de teams':'dit team')+' al')}
 const o=vzPlan();b.disabled=true;const oud=vzZet(o);if(!await vzSchrijf(o)){vzZet(oud);b.disabled=false;return}VZoud=oud;S.open={k:'form',vz:1};
-sheet('Wijziging opgeslagen',`<p>Stuur dit naar de teams, dan weet iedereen het op tijd.</p><textarea id="vzt" rows="14" aria-label="Bericht over de wijziging">${esc(o.tekst)}</textarea><div class="acts"><button class="pri" data-a="vzkopie">Kopieer voor WhatsApp</button><button data-a="day" data-id="${VZ.dag}">Terug naar speeldag</button><button data-a="vzundo">Ongedaan maken</button></div>`);$('dlg').scrollTop=0},
+sheet('Wijziging opgeslagen',`<p>Stuur dit naar de teams, dan weet iedereen het op tijd.</p><textarea id="vzt" rows="14" aria-label="Bericht over de wijziging">${esc(o.tekst)}</textarea>${o.leeg&&o.wasOpen&&plek('inleveren').includes(',')?`<p class="mut" style="margin-top:10px">Inleveradres voor ${esc(knaam(o.wasOpen))}: <b>${esc(plek('inleveren'))}</b>. Dit staat niet in het bericht. Stuur het zo nodig apart.</p>`:''}<div class="acts"><button class="pri" data-a="vzkopie">Kopieer voor WhatsApp</button><button data-a="day" data-id="${VZ.dag}">Terug naar speeldag</button><button data-a="vzundo">Ongedaan maken</button></div>`);$('dlg').scrollTop=0},
 vzkopie(){copy($('vzt').value)},
 async vzundo(){const o=VZoud;if(!o)return;const nu=vzZet(o);if(await vzSchrijf(o)){VZoud=null;A.day(VZ.dag);toast('Wijziging teruggedraaid')}else vzZet(nu)},
 bericht(i){const t=teams.find(x=>x.id===i);S.open={k:'form',msg:i};sheet('Bericht aan '+(t.captain||t.name),`<p>${t.mail?`Aan: <b style="overflow-wrap:anywhere">${esc(t.mail)}</b>`:'<span class="warn">Er is nog geen mailadres. Vul het in bij Team wijzigen.</span>'}</p><p class="mut">Je kunt de tekst nog aanpassen voordat je hem kopieert.</p><textarea id="bt" rows="20" aria-label="Bericht">${esc(bericht(t))}</textarea><div class="acts"><button class="pri" data-a="copybt">Kopieer bericht</button>${t.mail?`<button data-a="copymail" data-id="${esc(i)}">Kopieer mailadres</button><a id="ml" class="btn" href="#">Open in mailapp</a>`:''}<button data-a="team" data-id="${esc(i)}">Terug naar team</button></div>`)},
