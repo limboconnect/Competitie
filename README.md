@@ -31,6 +31,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.27.3** (27 december 2026): omschrijving bij de betaling ook in het bericht Bijdrage betalen
 - **1.27.2** (27 december 2026): handleiding met een eigen stuk over Mail alle aanvoerders
 - **1.27.1** (27 december 2026): bericht Ballen ophalen ingekort
 - **1.27.0** (27 december 2026): kant-en-klare berichten voor alle aanvoerders, en de verplaatsregels van de KNLTB in de app
