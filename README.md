@@ -31,6 +31,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.13.0** (27 december 2026): prijzen van blikken, koffie en KNLTB aanpasbaar, bijdrage per competitie met berekening of eigen bedrag
 - **1.12.0** (27 december 2026): lege inhaaldagen achteraan, tot er een wedstrijd op staat
 - **1.11.1** (27 december 2026): sleutel en envelop weer inleveren bij een afgelaste speeldag
 - **1.11.0** (27 december 2026): wedstrijd verplaatsen en speeldag afgelasten, met de kantinedienst erbij, en een waarschuwing bij meer dan 4 padelteams thuis op vrijdag
