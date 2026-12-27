@@ -94,7 +94,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 6px 
 <div id="toast" role="status"></div>
 <script src="config.js"></script>
 <script src="lib/supabase.js"></script>
-<script src="koppeling.js?v=1.26.0"></script>
+<script src="koppeling.js?v=1.26.1"></script>
 <script>
 // Maakt de Excel-export: neemt het clubbestand als basis en bouwt de tabbladen met teams, speeldagen en kosten
 // opnieuw op in clubstijl. Andere tabbladen blijven staan. opt: {najaar, titel, datum, logo, plans, dagen, speelt}
@@ -295,7 +295,7 @@ const PARK={klimmen:['TV Klimmen','K']};
 // Uitwijken naar een ander park kan alleen bij tennis.
 const klim=(t,d)=>t.sport==='tennis'&&t.games?.[d]==='thuis'&&!!PARK[t.loc?.[d]],park=(t,d)=>klim(t,d)?PARK[t.loc[d]][0]:'',here=(d,sp)=>home(d,sp).filter(t=>!klim(t,d));
 // Op vrijdag passen er 3 tennisteams op het eigen park.
-const MAXTHUIS=3,teVeel=d=>D(d).getDay()===5?Math.max(0,here(d,'tennis').length-MAXTHUIS):0;
+const MAXTHUIS=3,teVeel=d=>[5,6,0,1].includes(D(d).getDay())?Math.max(0,here(d,'tennis').length-MAXTHUIS):0;
 // Padel: op vrijdag 1 baan per team. In het weekend zijn er verschillende starttijden, dus daar geldt geen maximum.
 const MAXPADEL=4,padelVol=d=>D(d).getDay()===5?Math.max(0,here(d,'padel').length-MAXPADEL):0;
 const doubles=()=>{const m={};for(const t of teams)for(const n of new Set(t.members||[])){const k=t.day+'|'+norm(n);(m[k]??={n,day:t.day,ts:[]}).ts.push(t)}const sd=t=>new Set(tdates(t).filter(x=>x.k==='s').map(x=>x.d));
