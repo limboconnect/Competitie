@@ -1,7 +1,7 @@
 // Verbindt de app met Supabase: inloggen, gegevens lezen en opslaan, en Excel-bestanden bewaren op het toestel.
 // © 2026 Ilja Lemmens
 {
-const VERSIE = '1.21.0', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
+const VERSIE = '1.22.0', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
 // Testversie: zet TEST op false zodra de app leidend wordt. Haal dan ook het blok TEST uit handleiding.html.
 const TEST = true;
 window.TPV_TEST = TEST;
@@ -139,7 +139,7 @@ const zonderPlanning = (docs, s) => docs.filter((x) => !(deel(x.path) === 'days'
   if (seizoenVan(x.path, x.data) !== s) return x;
   if (deel(x.path) === 'comps') return { ...x, data: { ...x.data, dates: (x.data.dates || []).filter((d) => !d.x) } };
   if (deel(x.path) !== 'teams') return x;
-  const { tegen, verzet, knltb, ...d } = x.data;
+  const { tegen, verzet, knltb, kampioen, ...d } = x.data;
   return { ...x, data: { ...d, games: {}, loc: {}, klasse: '', afd: '', status: d.status === 'ingedeeld' ? 'ingeschreven' : d.status } };
 });
 const zonderSeizoen = (docs, s) => docs.filter((x) => !(['teams', 'solo', 'days'].includes(deel(x.path)) && seizoenVan(x.path, x.data) === s)).map((x) => deel(x.path) === 'comps' && seizoenVan(x.path, x.data) === s ? { ...x, data: { ...x.data, dates: (x.data.dates || []).filter((d) => !d.x) } } : x);

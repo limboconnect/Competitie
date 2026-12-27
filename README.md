@@ -31,6 +31,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.22.0** (27 december 2026): kampioenen aanvinken, met aantal personen en eigen tabblad in de Excel
 - **1.21.0** (27 december 2026): Excel-export bijgewerkt met alle wedstrijden, rekenblad met de prijzen uit de app en echte KNLTB-nummers
 - **1.20.1** (27 december 2026): handleiding nagelopen en bijgewerkt
 - **1.20.0** (27 december 2026): back-up maken en terugzetten, en een seizoen leegmaken
