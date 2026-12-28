@@ -32,6 +32,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.30.0** (28 december 2026): eigen indeling voor de pc met menu links, twee kolommen en het gekozen team naast de lijst
 - **1.29.2** (28 december 2026): datums, rekening, sleutel en contact alleen nog bij Instellingen in te vullen
 - **1.29.1** (28 december 2026): teams tegelijk thuis apart voor vrijdag en weekend
 - **1.29.0** (28 december 2026): instellingen voor banen, maxima, tijden, datums en contact

@@ -87,14 +87,33 @@ dialog::backdrop{background:#0009}
 table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 6px 8px 0;border-bottom:1px solid var(--line)}td:not(:first-child),th:not(:first-child){text-align:right}
 #toast{position:fixed;left:50%;translate:-50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:8px;display:none;align-items:center;gap:12px;z-index:9;max-width:92vw;width:max-content}
 #toast button{background:none;border:0;color:inherit;text-decoration:underline}
+/* Pc: menu links, twee kolommen en een vast vak rechts voor het gekozen team of de gekozen speeldag. */
+#leeg{display:none}
+@media(min-width:1100px){
+body{padding-left:216px;--mw:820px}body.vol{--mw:1200px}body.splits{--zw:clamp(430px,38vw,640px);padding-right:calc(var(--zw) + 24px)}
+main{max-width:var(--mw)!important;padding-left:28px;padding-right:28px;padding-bottom:40px}#account{max-width:var(--mw)!important;padding:0 28px 32px!important}
+nav{inset:0 auto 0 0;width:216px;flex-direction:column;justify-content:flex-start;gap:4px;padding:104px 12px 16px;border:0;background:light-dark(#083f66,#0a1a28);overflow-y:auto}
+nav::before{content:"";position:absolute;top:18px;left:18px;width:66px;height:66px;background:url(logo.png) center/contain no-repeat}nav::after{content:"Competitie";position:absolute;top:37px;left:96px;color:#fff;font:600 21px/1.3 Oswald,sans-serif}
+nav button{flex:none;max-width:none;min-height:48px;display:flex;align-items:center;gap:14px;padding:0 14px;border:0;border-radius:10px;color:#d5e4f0;font-size:17px;text-align:left}nav button:hover{background:#ffffff1f}nav svg{margin:0;width:24px;height:24px;flex:none}nav button[aria-current=page]{background:#fff;color:#0c5588}nav button:focus-visible{outline-color:#fff}
+.top img,.hero .id img{display:none!important}.top{min-height:76px}.hero{grid-template-columns:auto minmax(300px,420px) 44px;justify-content:space-between;grid-auto-flow:row}
+.kol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;align-items:start;margin-top:20px}.kol>div>:is(h2,h3):first-child{margin-top:0}.hero+.kol{margin-top:0}.vol main>.acts,.vol main>p{max-width:720px}
+.splits .top{position:sticky;top:0;z-index:1}.splits .vier{grid-template-columns:repeat(2,minmax(0,1fr))}
+dialog.zij,.splits #leeg{position:fixed;inset:96px 24px 24px auto;width:var(--zw);max-width:none;max-height:none;margin:0;border:1px solid var(--line);border-radius:14px}
+dialog.zij{height:auto;overflow:auto;z-index:1}dialog.zij .paneel{min-height:0}
+.splits #leeg{display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;color:var(--mut);border-style:dashed}#leeg svg{width:52px;height:52px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;margin-bottom:10px;opacity:.7}
+.splits #samen{margin-right:calc(-24px - var(--zw))}body.splits:has(#samen:not([hidden])) :is(dialog.zij,#leeg){top:128px}
+.row.gekozen{background:light-dark(#e3eefa,#173a57);box-shadow:-14px 0 0 light-dark(#e3eefa,#173a57),14px 0 0 light-dark(#e3eefa,#173a57)}.vak:has(.row.gekozen){overflow:hidden}
+.row:hover b,.mr:hover b{color:var(--link)}#toast{bottom:28px}}
+@media(min-width:1600px){.splits .vier{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 <main id="app"><div class="top"><img src="logo.png" alt=""><h1>TPV Voerendaal</h1></div><p class="mut" id="load">Teams laden…</p></main>
 <nav id="nav" aria-label="Hoofdmenu"></nav>
+<div id="leeg"></div>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 <div id="toast" role="status"></div>
 <script src="config.js"></script>
 <script src="lib/supabase.js"></script>
-<script src="koppeling.js?v=1.29.2"></script>
+<script src="koppeling.js?v=1.30.0"></script>
 <script>
 // Maakt de Excel-export: neemt het clubbestand als basis en bouwt de tabbladen met teams, speeldagen en kosten
 // opnieuw op in clubstijl. Andere tabbladen blijven staan. opt: {najaar, titel, datum, logo, plans, dagen, speelt}
@@ -407,7 +426,7 @@ const kampioenen=()=>sorted().filter(t=>t.kampioen);
 const kampVak=()=>{const l=kampioenen(),s=k=>l.filter(t=>t.sport===k);return l.length?`<h2>🏆 Kampioenen</h2>${tegels([['Personen',koppen(l)],['Tennis',koppen(s('tennis'))],['Padel',koppen(s('padel'))]])}<section class="vak">${l.map(t=>`<button class="row" data-a="team" data-id="${esc(t.id)}"><span class="ico ${t.sport==='padel'?'padel':''}">${t.sport==='padel'?RACKET:BALL}</span><span><b>${esc(t.name)}</b><small>${esc(spelersVan(t).join(', '))}</small></span><span class="tag">${pers(koppen([t]))}</span></button>`).join('')}</section>`:''};
 const TOT={
 teams(){return kampVak()+ORD.map(d=>{const l=sorted().filter(t=>t.day===d);return l.length?`<h2>${DAG[d]} <span class="mut">${l.length} ${l.length===1?'team':'teams'}</span></h2><div class="cards">${l.map(t=>`<button class="card ${t.sport}" data-a="team" data-id="${esc(t.id)}"><span class="ch"><b>${esc(t.name)}</b>${t.sport==='padel'?RACKET:BALL}</span><span class="cs">${esc(sub(t)||'Klasse volgt')}</span><span class="cm">${t.captain?`<b>${esc(t.captain)}</b>`:''}${(t.members||[]).filter(m=>norm(m)!==norm(t.captain)).map(m=>`<span>${esc(m)}</span>`).join('')}</span><span class="cf">${STL[t.status]||''}</span></button>`).join('')}</div>`:''}).join('')},
-schema(){return `<p class="key"><span><i class="g-thuis">T</i> thuis</span>${teams.some(t=>t.sport==='tennis')?'<span><i class="g-klim">${PARK.klimmen[1]}</i> ${esc(kortPark())} (tennis)</span>':''}<span><i class="g-uit">U</i> uit</span><span><i class="g-vrij">V</i> vrij</span>${teams.some(t=>verzet(t).length)?'<span><i class="g-vrij">→</i> verplaatst</span>':''}<span><i class="inh">&nbsp;</i> inhaaldag</span></p>`+ORD.flatMap(d=>[...['tennis','padel'].map(s=>{const l=teams.filter(t=>t.sport===s&&t.day===d).sort((a,b)=>a.name.localeCompare(b.name,'nl')),c=comps.find(c=>c.id===s+'-'+d);if(!l.length||!c)return'';
+schema(){return `<p class="key"><span><i class="g-thuis">T</i> thuis</span>${teams.some(t=>t.sport==='tennis')?`<span><i class="g-klim">${PARK.klimmen[1]}</i> ${esc(kortPark())} (tennis)</span>`:''}<span><i class="g-uit">U</i> uit</span><span><i class="g-vrij">V</i> vrij</span>${teams.some(t=>verzet(t).length)?'<span><i class="g-vrij">→</i> verplaatst</span>':''}<span><i class="inh">&nbsp;</i> inhaaldag</span></p>`+ORD.flatMap(d=>[...['tennis','padel'].map(s=>{const l=teams.filter(t=>t.sport===s&&t.day===d).sort((a,b)=>a.name.localeCompare(b.name,'nl')),c=comps.find(c=>c.id===s+'-'+d);if(!l.length||!c)return'';
 let ds=Object.values((c.dates||[]).filter(x=>l.some(t=>tdates(t).some(y=>y.d===x.d))).reduce((o,x)=>{if(!o[x.d]||x.k==='s')o[x.d]=x;return o},{})).sort((a,b)=>a.d<b.d?-1:1);ds=achteraan(ds,l);
 return `<h2>${DAG[d]} ${s}</h2><div class="scroll"><table class="mx ${s}"><thead><tr><th class="name">Team</th>${ds.map(x=>`<th class="${x.k==='i'?'inh':''}"><b>${D(x.d).getDate()}</b>${D(x.d).toLocaleDateString('nl-NL',{month:'short'})}</th>`).join('')}</tr></thead><tbody>${l.map(t=>`<tr><th class="name">${esc(t.name)}<small>${esc(sub(t))}</small></th>${ds.map(x=>{const v=t.games?.[x.d],k=klim(t,x.d),sp=tdates(t).some(y=>y.d===x.d);return `<td class="${sp?'':'nee'}">${v?`<i class="g-${k?'klim':esc(v)}" title="${esc(t.verzet?.[x.d]?'Verplaatst '+naar(t.verzet[x.d]):k?park(t,x.d):v)}">${t.verzet?.[x.d]?'→':k?PARK[t.loc[x.d]][1]:esc(v[0].toUpperCase())}</i>`:''}</td>`}).join('')}</tr>`).join('')}</tbody><tfoot><tr><th class="name">Teams thuis</th>${ds.map(x=>{const n=here(x.d,s).filter(t=>t.day===d).length;return`<td class="${['vr','za','zo'].includes(d)&&n>maxThuis(s,x.d)?'warn':''}">${n||''}</td>`}).join('')}</tr></tfoot></table></div>`}),samen(d)]).join('')},
 bijdragen(){let tb=0,tk=0;const r=ORD.flatMap(d=>['tennis','padel'].map(s=>{const l=teams.filter(t=>t.sport===s&&t.day===d).sort((a,b)=>a.name.localeCompare(b.name,'nl')),f=l.reduce((n,t)=>n+feeVan(t),0);if(!l.length)return'';const b=l.reduce((n,t)=>n+homes(t)*tinsVan(t),0);tb+=b;tk+=f;return `<h2>${DAG[d]} ${s}</h2><section class="vak"><table><thead><tr><th>Team</th><th>Blikken</th><th>Bijdrage</th></tr></thead><tbody>${l.map(t=>`<tr><td>${esc(t.name)}</td><td>${homes(t)*tinsVan(t)}</td><td>${bedrag(feeVan(t))}</td></tr>`).join('')}<tr class="sum"><td>Subtotaal</td><td>${b}</td><td>${euro(f)}</td></tr></tbody></table></section>`})).join('');return r+`<p class="big"><span>Totaal</span><span>${tb} blikken</span><b>${euro(tk)}</b></p>`}};
@@ -489,12 +508,24 @@ return `<div class="top"><img src="logo.png" alt=""><h1>Kosten<small>${SEIZ[S.se
 function tlist(){const q=norm(S.q),l=sorted().filter(t=>(!S.sport||t.sport===S.sport)&&(!S.day||t.day===S.day)&&(!S.status||t.status===S.status)&&(!q||norm([t.name,...(t.members||[])].join(' ')).includes(q)));
 return `<p class="mut" style="margin-top:12px">${l.length} van ${teams.length} teams</p>`+(vakken(l,t=>DAG[t.day]||'Dag onbekend',row)||(S.sport&&!teams.some(t=>t.sport===S.sport)?`<p>Er zijn nog geen ${S.sport}teams ingeschreven.</p><button class="pri" data-a="new" data-id="${S.sport}">Eerste ${S.sport}team inschrijven</button>`:'<p>Geen teams gevonden. Pas je zoekopdracht of filter aan.</p>'))}
 const ready=()=>got.teams&&got.comps&&got.days&&got.solo;
+// ---- Pc-indeling: vanaf 1100 pixels breed. Op telefoon en tablet verandert er niets. ----
+const BREED=matchMedia('(min-width:1100px)'),SPLITS={teams:['team','Klik op een team','Dan zie je hier de wedstrijden, spelers en gegevens.'],speeldagen:['day','Klik op een speeldag','Dan zie je hier de teams, de banen en de kantinedienst.']};
+// Koppen die op de pc in de rechterkolom komen.
+const RECHTS={overzicht:['Hoe ver zijn','Beschikbare plekken'],kantine:['Aantal diensten','Nog geen thuis','Sleutel en envelop'],kosten:['Per competitie','Gegevens voor de aanvoerders','Padel','Inschrijfgeld KNLTB']};
+let zijNu=null;
+const zijk=()=>BREED.matches&&!!S.open&&SPLITS[S.tab]?.[0]===S.open.k;
+function kolommen(){const r=RECHTS[S.tab],m=$('app'),l=[...m.children],h=x=>/^H[23]$/.test(x.tagName)&&r.some(k=>x.textContent.startsWith(k)),kt=r&&l.find(h)?.tagName,e=l.findIndex(x=>x.tagName===kt),sp=SPLITS[S.tab];let vol=S.tab==='totaal';
+if(BREED.matches&&e>=0&&!h(l[e])){const k=document.createElement('div'),a=document.createElement('div'),b=document.createElement('div');k.className='kol';k.append(a,b);let c=a;for(const x of l.slice(e)){if(h(x))c=b;else if(x.tagName==='H2')c=a;c.append(x)}m.append(k);vol=true}
+document.body.classList.toggle('vol',vol);document.body.classList.toggle('splits',!!sp&&!failed);
+$('leeg').innerHTML=sp?`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[S.tab]}</svg><b>${sp[1]}</b><span>${sp[2]}</span>`:''}
+// Laat in de lijst zien welk team of welke speeldag rechts openstaat.
+function merk(){document.querySelectorAll('#app .gekozen').forEach(x=>x.classList.remove('gekozen'));if(!zijk())return;for(const x of document.querySelectorAll(`#app [data-a=${S.open.k}]`))if(x.dataset.id===S.open.id)x.classList.add('gekozen')}
 function render(){$('nav').innerHTML=TABS.map(([k,l])=>`<button data-a="tab" data-id="${k}" ${S.tab===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>${l}</button>`).join('');
 if(failed){$('app').innerHTML=`<div class="top"><img src="logo.png" alt=""><h1>TPV Voerendaal</h1></div><p>${esc(failed)}</p>`;return}
 if(!ready())return;
-const f=document.activeElement;if(f&&$('app').contains(f)&&f.matches('input')){if(f.id==='q')$('list').innerHTML=tlist();return}
-$('app').innerHTML=V[S.tab]();if(TERUG!=null){const y=TERUG;TERUG=null;requestAnimationFrame(()=>scrollTo(0,y))}}
-function sheet(title,html){const d=$('dlg');d.innerHTML=`<div class="sh"><h2 id="dt" style="margin:0">${esc(title)}</h2><button data-a="close">Sluiten</button></div><div class="sb">${html}</div>`;if(d.open)d.append(TO);if(!d.open)d.showModal()}
+const f=document.activeElement;if(f&&$('app').contains(f)&&f.matches('input')){if(f.id==='q')$('list').innerHTML=tlist();merk();return}
+$('app').innerHTML=V[S.tab]();kolommen();merk();if(TERUG!=null){const y=TERUG;TERUG=null;requestAnimationFrame(()=>scrollTo(0,y))}}
+function sheet(title,html){const d=$('dlg'),z=zijk();if(d.open&&d.classList.contains('zij')!==z)d.close();d.classList.toggle('zij',z);if(z)zijNu={o:S.open,tab:S.tab};d.innerHTML=`<div class="sh"><h2 id="dt" style="margin:0">${esc(title)}</h2><button data-a="close">Sluiten</button></div><div class="sb">${html}</div>`;if(d.open)d.append(TO);else if(z)d.show();else d.showModal();merk()}
 const kort=d=>fmt(d,{day:'numeric',month:'long'}),naar=z=>z.n?'naar '+kort(z.n):'nieuwe datum volgt';
 const seg=(t,d)=>t.verzet?.[d]?`<span class="gm r"><span>${t.verzet[d].af?'Afgelast':'Verplaatst'}<br><span class="mut">${naar(t.verzet[d])}</span></span><button data-a="verplaats" data-id="${esc(t.id)}" data-d="${d}">Wijzig</button></span>`:`<span class="gm"><span class="seg">${[['thuis','Thuis'],['uit','Uit'],['vrij','Vrij']].map(([k,l])=>`<button class="${k==='thuis'?'home':''}" data-a="game" data-id="${esc(t.id)}" data-d="${d}" data-v="${k}" aria-pressed="${t.games?.[d]===k}" aria-label="${esc(t.name)} ${l}">${l}</button>`).join('')}</span>${t.sport==='tennis'&&t.games?.[d]==='thuis'?`<select class="kl ${klim(t,d)?'weg':''}" data-loc="${esc(t.id)}" data-d="${d}" aria-label="Park voor ${esc(t.name)}"><option value="">Eigen park</option>${Object.entries(PARK).map(([k,[n]])=>`<option value="${k}" ${t.loc?.[d]===k?'selected':''}>${n}</option>`).join('')}</select>`:''}${starttijd(t,d)&&!t.tegen?.[d]?.u?`<select class="kl" data-tijd="${esc(t.id)}" data-d="${d}" aria-label="Starttijd voor ${esc(t.name)}">${pstart().map((u,i)=>`<option value="${i+1}" ${starttijd(t,d)===u?'selected':''}>${u} uur</option>`).join('')}</select>`:''}${['thuis','uit'].includes(t.games?.[d])?`<button class="txt vp" data-a="verplaats" data-id="${esc(t.id)}" data-d="${d}" aria-label="${esc(t.name)} verplaatsen">${oorsprong(t,d)?'Ingehaald van '+kort(oorsprong(t,d)):'Verplaatsen'}</button>`:''}</span>`;
 function draw(){const o=S.open;if(!o)return;const y=$('dlg').scrollTop;
@@ -840,7 +871,7 @@ insn(k,b){const v=Math.min(+b.dataset.max,Math.max(+b.dataset.min,insV(k)+ +b.da
 insseiz(i){IS=i;const y=$('dlg').scrollTop,k=S.open.ins;A.instel(k);$('dlg').scrollTop=y},
 instest(_,b){const v=!ins('test');insZet('test',v);b.setAttribute('aria-checked',v)},
 insstd(k){const oud=insDoc(),o=structuredClone(oud);for(const x of INSP[k].std)delete o[x];clearTimeout(itm);const zet=(x,m,u)=>{insP=x;render();if(S.open?.ins===k)A.instel(k);insBewaar(m,u)};zet(o,'Standaardwaarden teruggezet',()=>zet(oud,'Teruggedraaid'))},
-async briefmaak(_,b){b.disabled=true;b.textContent='Bezig…';try{if(!window.jspdf)await laad('lib/jspdf.min.js');if(!window.maakBrief)await laad('brief.js?v=1.29.2');const g=briefData(ML.s),r=await window.maakBrief(g),n=`Aanvoerdersbrief ${mz()} 2027${g.wie.length===1?' '+g.wie[0]:''}.pdf`;BRIEF={n,f:new File([r.blob],n,{type:'application/pdf'})};
+async briefmaak(_,b){b.disabled=true;b.textContent='Bezig…';try{if(!window.jspdf)await laad('lib/jspdf.min.js');if(!window.maakBrief)await laad('brief.js?v=1.30.0');const g=briefData(ML.s),r=await window.maakBrief(g),n=`Aanvoerdersbrief ${mz()} 2027${g.wie.length===1?' '+g.wie[0]:''}.pdf`;BRIEF={n,f:new File([r.blob],n,{type:'application/pdf'})};
 $('bklaar').innerHTML=`<div class="doos" style="margin-top:12px"><b>De brief is klaar</b><small>${r.n} pagina's</small></div><div class="acts"><button class="pri" data-a="briefsla">Opslaan</button><a class="btn" href="${URL.createObjectURL(BRIEF.f)}" target="_blank" rel="noopener">Bekijken</a>${kanDelen([BRIEF.f])?'<button data-a="briefdeel">Delen</button>':''}</div>`;b.textContent='Opnieuw maken';b.classList.remove('pri')}catch(e){console.error(e);toast('De brief maken lukte niet. Controleer je verbinding en probeer het opnieuw.');b.textContent='Maak de pdf'}b.disabled=false},
 async briefsla(){try{dl??=await claude.use('downloads');await dl.save({filename:BRIEF.n,data:BRIEF.f});toast('Pdf opgeslagen')}catch(e){console.error(e);toast('Opslaan lukte niet')}},
 async briefdeel(){try{await navigator.share({files:[BRIEF.f],title:BRIEF.n})}catch(e){if(e.name!=='AbortError')toast('Delen lukt hier niet')}},allmail(){copy(ML.l.join('; '))},kampioen(i){const t=team(i),v=!t.kampioen;upd('teams/'+i,{kampioen:v},v?t.name+' is kampioen 🏆':t.name+' is geen kampioen meer',()=>upd('teams/'+i,{kampioen:!v}))},vink(i,b){const t=teams.find(x=>x.id===i),k=b.dataset.k;upd('teams/'+i,{[k]:!t[k]})},
@@ -903,8 +934,11 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='tf')return;e.prev
 const id=S.open.id,d=readForm(),btn=e.target.querySelector('[type=submit]');btn.disabled=true;
 const ok=id?await upd('teams/'+id,d,'Team opgeslagen'):await save(()=>db.doc('teams/t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set({...d,season:S.season,status:'aangemeld',games:{}}),'Team ingeschreven');
 if(!ok){btn.disabled=false;return}if(id){S.open={k:'team',id};draw()}else close()});
-$('dlg').addEventListener('close',()=>{document.body.append(TO);S.open=null;render()});
-$('dlg').addEventListener('click',e=>{if(e.target===$('dlg')&&!['form','mail','exp'].includes(S.open?.k))close()});
+// Een venster dat over het vak rechts heen lag, gaat na sluiten terug naar dat team of die speeldag.
+$('dlg').addEventListener('close',()=>{const d=$('dlg'),v=zijNu;if(d.open)return;zijNu=null;document.body.append(TO);S.open=v&&!d.classList.contains('zij')&&BREED.matches&&S.tab===v.tab?v.o:null;render();if(S.open)draw()});
+BREED.addEventListener('change',()=>{render();if($('dlg').open&&['team','day'].includes(S.open?.k))draw()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('dlg').open&&$('dlg').classList.contains('zij')&&!document.querySelector('dialog:modal'))close()});
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg')&&!$('dlg').classList.contains('zij')&&!['form','mail','exp'].includes(S.open?.k))close()});
 const snapState=()=>{const o=S.open;let draft=null;if(o?.k==='form'&&!o.solo&&!o.msg&&$('tf'))draft=readForm();if(o?.k==='mail'&&$('mt'))draft=$('mt').value;return{...S,draft}};
 async function start(d){try{const z=localStorage.getItem('tpv-seizoen');if(SEIZ[z])S.season=z}catch{}if(d&&d.tab)Object.assign(S,d);render();
 const h=window.claude?.use?await claude.use('db'):null;
