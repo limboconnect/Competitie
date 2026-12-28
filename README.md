@@ -33,6 +33,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.32.1** (28 december 2026): eigen blok Penningmeester bij Kosten > Betaald
 - **1.32.0** (28 december 2026): overzicht van de bijdragen voor de penningmeester, als pdf en als mail
 - **1.31.3** (28 december 2026): overzichten delen op de pc naast elkaar, papierformaat bij de pdf en geen vraagtekens meer op inhaaldagen
 - **1.31.2** (28 december 2026): melding bij een leeg seizoen, Teams opent zonder filter en Totaal en Kantine netter op de pc
