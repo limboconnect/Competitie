@@ -82,7 +82,7 @@ window.maakBrief = async (g) => {
   for (const c of g.schema) {
     const nb = 62, kb = Math.min(15, (B - nb) / c.data.length), rh = 9.6, kopr = () => { doc.setFillColor(kleur[c.sport]); doc.rect(L, y, B, 9.6, 'F'); font(10, true, '#ffffff'); doc.text('Team', L + 2, y + 6.2); c.data.forEach((d, i) => { const x = L + nb + kb * (i + 0.5); doc.text(String(d[0]), x, y + 4.1, { align: 'center' }); font(9, false, '#ffffff'); doc.text(d[1], x, y + 7.9, { align: 'center' }); font(10, true, '#ffffff'); }); y += 9.6; };
     kop(c.titel, 20 + Math.min(c.rijen.length, 3) * rh, 13); kopr();
-    for (const r of c.rijen) { if (y + rh > ONDER) { nieuw(); kopr(); } font(10.5, true); doc.text(doc.splitTextToSize(r.n, nb - 3)[0], L + 2, y + 4.1); font(8.6, false, grijs); doc.text(doc.splitTextToSize(r.s, nb - 3)[0] || '', L + 2, y + 7.8); r.v.forEach((v, i) => { if (v) blok(L + nb + kb * (i + 0.5), y + 2.1, v); }); y += rh; doc.setDrawColor(lijn); doc.setLineWidth(0.2); doc.line(L, y, L + B, y); }
+    for (const r of c.rijen) { if (r.kop) { if (y + 6.4 + rh > ONDER) { nieuw(); kopr(); } doc.setFillColor('#f7e4dc'); doc.rect(L, y, B, 6.4, 'F'); font(9.5, true, kleur[c.sport]); doc.text(r.kop, L + 2, y + 4.4); y += 6.4; continue; } if (y + rh > ONDER) { nieuw(); kopr(); } font(10.5, true); doc.text(doc.splitTextToSize(r.n, nb - 3)[0], L + 2, y + 4.1); font(8.6, false, grijs); doc.text(doc.splitTextToSize(r.s, nb - 3)[0] || '', L + 2, y + 7.8); r.v.forEach((v, i) => { if (v) blok(L + nb + kb * (i + 0.5), y + 2.1, v); }); y += rh; doc.setDrawColor(lijn); doc.setLineWidth(0.2); doc.line(L, y, L + B, y); }
     y += 1.8; if (c.inhaal) p(`Inhaaldagen: ${c.inhaal}.`, { z: 10, kl: grijs });
   }
 
