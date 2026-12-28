@@ -26,13 +26,14 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 | `config.js` | adres en openbare sleutel van het Supabase-project |
 | `supabase/setup.sql` | tabellen en toegangsregels |
 | `brief.js` | opmaak en vaste teksten van de aanvoerdersbrief |
-| `lijst.js` | opmaak van de lijst met bijdragen voor de penningmeester |
+| `lijst.js` | opmaak van de lijst voor de penningmeester en de stickers voor de ballen |
 | `lib/` | supabase-js 2.120.0, ExcelJS 4.4.0, jsPDF 4.2.1 (MIT) en de lettertypen Barlow en Oswald (SIL Open Font License) |
 
 ## Versies
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.33.0** (28 december 2026): stickers met teamnaam en aantal blikken voor de draagzakken met ballen
 - **1.32.1** (28 december 2026): eigen blok Penningmeester bij Kosten > Betaald
 - **1.32.0** (28 december 2026): overzicht van de bijdragen voor de penningmeester, als pdf en als mail
 - **1.31.3** (28 december 2026): overzichten delen op de pc naast elkaar, papierformaat bij de pdf en geen vraagtekens meer op inhaaldagen

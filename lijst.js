@@ -1,4 +1,4 @@
-// Maakt de lijst met bijdragen voor de penningmeester als pdf. Alle gegevens komen uit de app en worden meegegeven in g.
+// Maakt de stickers voor de ballen en de lijst met bijdragen voor de penningmeester als pdf. Alle gegevens komen uit de app en worden meegegeven in g.
 window.maakLijst = async (g) => {
   const nav = '#0c5588', inkt = '#10202e', grijs = '#5b6b78', lijn = '#d7dfe5', L = 18, B = 174, ONDER = 279, K = [58, 66, 26, 24];
   const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true });
@@ -29,4 +29,30 @@ window.maakLijst = async (g) => {
   }
   const N = doc.getNumberOfPages(); for (let i = 1; i <= N; i++) { doc.setPage(i); font(9, false, grijs); doc.text(g.titel, L, 289); doc.text(`${i} van ${N}`, L + B, 289, { align: 'right' }); }
   return { blob: doc.output('blob'), n: N };
+};
+
+// Stickers voor op de draagzakken: 8 op een A4, elk 99,1 x 67,7 mm.
+window.maakStickers = async (g) => {
+  const W = 99.1, H = 67.7, inkt = '#10202e', kleur = { tennis: '#bd4a24', padel: '#2272b4' };
+  const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true });
+  const b64 = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u); const b = new Uint8Array(await r.arrayBuffer()); let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s); };
+  for (const [f, n, st] of [['Barlow-400', 'Barlow', 'normal'], ['Barlow-600', 'Barlow', 'bold'], ['Oswald-500', 'Oswald', 'normal']]) { doc.addFileToVFS(`${f}.ttf`, await b64(`lib/fonts/${f}.ttf`)); doc.addFont(`${f}.ttf`, n, st); }
+  const logo = `data:image/png;base64,${await b64('logo.png')}`;
+  doc.setProperties({ title: g.titel, author: 'TPV Voerendaal' }); doc.setLanguage('nl'); doc.viewerPreferences({ PrintScaling: 'None' });
+  const font = (z, vet, kl, fam = 'Barlow') => { doc.setFont(fam, vet ? 'bold' : 'normal'); doc.setFontSize(z); doc.setTextColor(kl); };
+  const past = (s, b, z, min, vet, kl, fam) => { font(z, vet, kl, fam); while (z > min && doc.getTextWidth(s) > b) font(--z, vet, kl, fam); while (s.length > 2 && doc.getTextWidth(s) > b) s = s.replace(/…$/, '').slice(0, -1) + '…'; return s; };
+  g.l.forEach((t, i) => {
+    if (i && i % 8 === 0) doc.addPage();
+    const x = 4.65 + (i % 2) * 101.6, y = 13.1 + Math.floor((i % 8) / 2) * H, k = kleur[t.sport], l = x + 6, r = x + W - 6, br = r - 26 - 3 - l;
+    doc.addImage(logo, 'PNG', l, y + 5, 12, 12, 'logo', 'FAST'); const c = past(t.comp, r - l - 15, 14, 9, true, k); doc.text(c, l + 15, y + 12.7);
+    doc.setFillColor(k); doc.rect(l, y + 19.4, r - l, 0.8, 'F'); doc.roundedRect(r - 26, y + 25.5, 26, 25.5, 3, 3, 'F');
+    font(42, false, '#ffffff', 'Oswald'); doc.text(String(t.n), r - 13, y + 41.3, { align: 'center' }); font(11.5, true, '#ffffff'); doc.text(t.n === 1 ? 'blik' : 'blikken', r - 13, y + 47.4, { align: 'center' });
+    let z = 34; font(z, false, inkt, 'Oswald'); while (z > 22 && doc.getTextWidth(t.team) > br) font(--z, false, inkt, 'Oswald');
+    // Past de naam niet op één regel, dan over twee regels.
+    let rs = [t.team]; if (doc.getTextWidth(t.team) > br) { const w = (t.team.match(/[^ -]+[ -]*/g) || [t.team]), b = (s) => doc.getTextWidth(s.trim()); let beste = 1; for (let j = 1; j < w.length; j++) { const m = (q) => Math.max(b(w.slice(0, q).join('')), b(w.slice(q).join(''))); if (m(j) < m(beste)) beste = j; } rs = w.length > 1 ? [w.slice(0, beste).join('').trim(), w.slice(beste).join('').trim()] : rs; while (z > 12 && rs.some((s) => doc.getTextWidth(s) > br)) font(--z, false, inkt, 'Oswald'); rs = rs.map((s) => past(s, br, z, z, false, inkt, 'Oswald')); }
+    font(z, false, inkt, 'Oswald'); rs.forEach((s, j) => doc.text(s, l, y + 39.5 - (rs.length - 1 - j) * z * 0.42));
+    if (t.wie) { font(8.5, false, inkt); const a = past(doc.getTextWidth(`Aanvoerder: ${t.wie}`) > br ? t.wie : `Aanvoerder: ${t.wie}`, br, 11.5, 8.5, false, inkt); doc.text(a, l, y + 46.5); }
+    font(9.5, false, '#526371'); doc.text(g.voet, l, y + 60);
+  });
+  return { blob: doc.output('blob'), n: doc.getNumberOfPages() };
 };
