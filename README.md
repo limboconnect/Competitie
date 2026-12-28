@@ -33,6 +33,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.34.1** (28 december 2026): vriendelijkere tekst over tennis op vrijdagavond in de aanvoerdersbrief
 - **1.34.0** (28 december 2026): tabblad Kantinedienst in de Excel-export, logo en paginaovergang bij Banenschema, betere controle van het Excel-bestand
 - **1.33.0** (28 december 2026): stickers met teamnaam en aantal blikken voor de draagzakken met ballen
 - **1.32.1** (28 december 2026): eigen blok Penningmeester bij Kosten > Betaald
