@@ -2,7 +2,7 @@
 
 App voor de competitieleiding van TPV Voerendaal: teams inschrijven, speeldagen, banenschema, kantinedienst, bijdragen en export naar Excel.
 
-De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zichtbaar na inloggen. **Zet nooit namen, mailadressen of Excel-bestanden in deze repo: hij is openbaar.**
+De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zichtbaar na inloggen. **Zet nooit namen, mailadressen of Excel-bestanden in deze repo: hij is openbaar.** Alleen de twee clubadressen voor de competitie staan erin, omdat het inschrijfformulier die nodig heeft.
 
 ## Eenmalig instellen
 
@@ -26,13 +26,15 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 | `config.js` | adres en openbare sleutel van het Supabase-project |
 | `supabase/setup.sql` | tabellen en toegangsregels |
 | `brief.js` | opmaak en vaste teksten van de aanvoerdersbrief |
-| `lijst.js` | opmaak van de lijst voor de penningmeester en de stickers voor de ballen |
-| `lib/` | supabase-js 2.120.0, ExcelJS 4.4.0, jsPDF 4.2.1 (MIT) en de lettertypen Barlow en Oswald (SIL Open Font License) |
+| `inschrijven.html` | openbaar inschrijfformulier. Heeft geen toegang tot de database en maakt alleen een mail klaar. Seizoen en sluitingsdatum staan in de link (`?s=zm27&t=2027-02-15`) |
+| `lijst.js` | opmaak van de lijst voor de penningmeester, de stickers voor de ballen en de poster met QR-code |
+| `lib/` | supabase-js 2.120.0, ExcelJS 4.4.0, jsPDF 4.2.1, qrcode-generator 2.0.4 (MIT) en de lettertypen Barlow en Oswald (SIL Open Font License) |
 
 ## Versies
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.40.0** (28 december 2026): inschrijfformulier voor aanvoerders (`inschrijven.html`), delen als bericht of poster met QR-code, en de mail ervan inlezen
 - **1.39.2** (28 december 2026): oude, vervangen tabbladen gaan niet meer verborgen mee in de Excel-export
 - **1.39.1** (28 december 2026): eigen bestandsnaam voor de Excel-export
 - **1.39.0** (28 december 2026): Over deze app in het menu, met de beheerder; handleiding en afbeeldingen bijgewerkt

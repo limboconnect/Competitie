@@ -57,3 +57,26 @@ window.maakStickers = async (g) => {
   });
   return { blob: doc.output('blob'), n: doc.getNumberOfPages() };
 };
+
+// Poster op A4 met een QR-code naar het inschrijfformulier.
+window.maakPoster = async (g) => {
+  const nav = '#0c5588', inkt = '#10202e', bal = '#d8ee3f', M = 105;
+  const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true });
+  const b64 = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u); const b = new Uint8Array(await r.arrayBuffer()); let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s); };
+  for (const [f, n, st] of [['Barlow-400', 'Barlow', 'normal'], ['Barlow-600', 'Barlow', 'bold'], ['Oswald-500', 'Oswald', 'normal']]) { doc.addFileToVFS(`${f}.ttf`, await b64(`lib/fonts/${f}.ttf`)); doc.addFont(`${f}.ttf`, n, st); }
+  doc.setProperties({ title: `Inschrijven ${g.comp}`, author: 'TPV Voerendaal' }); doc.setLanguage('nl');
+  const t = (s, y, z, kl = inkt, vet = false, fam = 'Barlow', b = 180) => { doc.setFont(fam, vet ? 'bold' : 'normal'); doc.setFontSize(z); while (z > 9 && doc.getTextWidth(s) > b) doc.setFontSize(z -= 0.5); doc.setTextColor(kl); doc.text(s, M, y, { align: 'center' }); };
+  doc.setFillColor(nav); doc.rect(0, 0, 210, 92, 'F');
+  doc.addImage(`data:image/png;base64,${await b64('logo.png')}`, 'PNG', M - 17, 10, 34, 34);
+  t('Speel je mee?', 64, 46, '#ffffff', false, 'Oswald'); t(`Schrijf je team in voor de ${g.comp}`, 79, 19, '#ffffff', true);
+  const q = window.qrcode(0, 'M'); q.addData(g.link); q.make();
+  const n = q.getModuleCount(), Z = 92, k = Z / n, x = M - Z / 2, y = 104; doc.setFillColor('#000000');
+  for (let r = 0; r < n; r++) for (let c = 0; c < n;) { if (!q.isDark(r, c)) { c++; continue; } let e = c; while (e < n && q.isDark(r, e)) e++; doc.rect(x + c * k, y + r * k, (e - c) * k, k + 0.02, 'F'); c = e; }
+  t('Scan de code met de camera van je telefoon', 209, 19, inkt, true);
+  t('Vul als aanvoerder het formulier in voor je hele team en verstuur de mail.', 218, 14);
+  if (g.tot) { doc.setFillColor(bal); doc.roundedRect(25, 226, 160, 17, 3, 3, 'F'); t(`Inschrijven kan tot en met ${g.tot}`, 237, 18, '#1b2a10', true, 'Barlow', 150); }
+  t('Geen team, maar wel zin om te spelen? Stuur een mail.', 257, 14, inkt, true);
+  g.mail.forEach((s, i) => t(s, 265 + i * 6.5, 14, nav));
+  t('TPV Voerendaal', 287, 10, '#526371');
+  return { blob: doc.output('blob'), n: 1 };
+};

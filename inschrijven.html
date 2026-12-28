@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<title>Team inschrijven, TPV Voerendaal</title>
+<meta name="author" content="Ilja Lemmens">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Inschrijfformulier voor de tennis- en padelcompetitie van TPV Voerendaal.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c5588">
+<link rel="icon" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1620);--ink:light-dark(#10202e,#eef3f7);--mut:light-dark(#526371,#a5b5c3);--line:light-dark(#dbe1e6,#283747);--soft:light-dark(#eef1f3,#182432);--navy:light-dark(#0c5588,#0a3b5f);--pri:light-dark(#0c5588,#2272b4);--link:light-dark(#0c5588,#86c1f2);--warn:light-dark(#a83a14,#ff9d78)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:600;line-height:1.12;margin:0}h1{font-size:29px}h2{font-size:23px;font-weight:500;margin:30px 0 6px}p{margin:0 0 10px}
+header{background:var(--navy);color:#fff}header>div{max-width:620px;margin:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 14px;display:flex;align-items:center;gap:14px}header img{width:64px;height:64px;flex:none}header p{margin:3px 0 0}
+main{max-width:620px;margin:auto;padding:18px 18px calc(40px + env(safe-area-inset-bottom,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{cursor:pointer;min-height:48px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 16px;font-weight:600;display:flex;align-items:center;justify-content:center;text-align:center;width:100%;margin-top:10px;color:inherit;text-decoration:none}
+.pri{background:var(--pri)!important;color:#fff!important;border-color:var(--pri)!important}
+input,select,textarea{width:100%;min-height:48px;border:1px solid light-dark(#7d8797,#69778c);border-radius:8px;background:var(--bg);padding:10px 12px;font-size:17px}
+label{display:block;font-weight:600;font-size:15px;margin:14px 0 4px}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.vink{display:flex;gap:12px;align-items:flex-start;font-weight:400;font-size:16px;padding:6px 0}.vink input{width:24px;height:24px;min-height:0;flex:none;margin:0;accent-color:#0c5588}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}.mut{color:var(--mut);font-size:15px}.fout{color:var(--warn);font-size:15px;margin:5px 0 0;font-weight:500}[aria-invalid=true]{border-color:var(--warn);border-width:2px}
+.vak{background:var(--soft);border-radius:12px;padding:14px 16px;margin:0 0 16px}.vak p:last-child{margin:0}.let{background:#d8ee3f;color:#1b2a10}
+pre{font:16px/1.5 Barlow,system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}a{color:var(--link)}footer{color:var(--mut);font-size:14px;margin-top:34px;border-top:1px solid var(--line);padding-top:14px}
+</style></head><body>
+<header><div><img src="logo.png" alt=""><div><h1>Team inschrijven</h1><p id="sub">TPV Voerendaal</p></div></div></header>
+<main><div id="app"><p>Het formulier wordt geladen.</p></div><noscript><p>Voor dit formulier moet JavaScript aan staan. Je kunt ook gewoon een mail sturen naar de competitieleiding.</p></noscript>
+<footer><p>Wat je invult, blijft op je eigen toestel en gaat alleen via je eigen mail naar de competitieleiding van TPV Voerendaal.</p><p>© Ilja Lemmens</p></footer></main>
+<script>
+{
+const DAG={di:'Dinsdag',do:'Donderdag',vr:'Vrijdag',za:'Zaterdag',zo:'Zondag'};
+const SEIZ={vj27:'Voorjaar 2027',zm27:'Zomer 2027',nj27:'Najaar 2027'},SZN={vj27:'Voorjaars',zm27:'Zomer',nj27:'Najaars'},SZK={vj27:'voorjaar',zm27:'zomer',nj27:'najaar'};
+const ALLEEN={zm27:'padel'};
+const PD=(d,l)=>[[`Padel ${d}, gemengd (alle combinaties)`,'Gemengd',l],[`Padel Dames ${d}`,'DD',l],[`Padel Heren ${d}`,'HD',l]].map(([a,b,c])=>[a+', '+(c||'alle leeftijden'),b,c]);
+const AANBOD={'tennis-di':[['Dames Dubbel, ochtend','DD','']],
+'tennis-do':[['Heren Dubbel 50+, ochtend','HD','50+'],['Dames Dubbel, ochtend','DD',''],['Heren Dubbel 17+, avond','HD','17+'],['Dames Dubbel 17+, avond','DD','17+'],['8&9-tennis 17+, avond','8&9 tennis','17+']],
+'tennis-vr':[['Heren Dubbel 17+, avond','HD','17+'],['Heren Dubbel 35+, avond','HD','35+'],['Dames Dubbel 17+, avond','DD','17+'],['Dames Dubbel 35+, avond','DD','35+'],['Gemengd Dubbel 17+, avond','GD','17+'],['Gemengd Dubbel 35+, avond','GD','35+'],['8&9-tennis 17+, avond','8&9 tennis','17+'],['Dames Dubbel 50+, middag','DD middag','50+']],
+'tennis-za':[['Heren Dubbel 17+','HD','17+'],['Heren 17+ (4HE-2HD)','4HE-2HD','17+'],['Heren 17+ (2HE-3HD)','2HE-3HD','17+'],['Heren 35+ (4HE-2HD)','4HE-2HD','35+'],['Heren Dubbel 50+','HD','50+'],['Dames Dubbel 17+','DD','17+'],['Dames Dubbel 35+','DD','35+'],['Dames 17+ (4DE-2DD)','4DE-2DD','17+'],['Dames 17+ (2DE-3DD)','2DE-3DD','17+'],['Gemengd Dubbel 17+','GD','17+'],['Gemengd Dubbel 35+','GD','35+'],['Gemengd 17+','Gemengd','17+']],
+'tennis-zo':[['Heren (4HE-2HD)','4HE-2HD',''],['Heren Dubbel','HD',''],['Heren 35+ (4HE-2HD)','4HE-2HD','35+'],['Dames (4DE-2DD)','4DE-2DD',''],['Dames Dubbel','DD',''],['Gemengd','Gemengd',''],['Gemengd Dubbel','GD',''],['8&9-tennis 17+','8&9 tennis','17+'],['Jeugd Groen','jeugd Groen',''],['Jeugd junioren','jeugd junioren','']],
+'padel-vr':PD('Vrijdag','15+'),'padel-za':PD('Zaterdag',''),'padel-zo':[...PD('Zondag',''),['Expert Padel Jeugd, t/m 17 jaar','jeugd Expert','t/m 17'],['Experience Padel Jeugd, t/m 12 jaar','jeugd Experience','t/m 12']]};
+const adres=s=>s+'competitie'+String.fromCharCode(64)+'tpvvoerendaal.nl';
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const q=new URLSearchParams(location.search),sz=q.get('s'),T=/^2\d{3}-\d\d-\d\d$/.test(q.get('t')||'')&&!isNaN(new Date(q.get('t')))?q.get('t'):'',goed=Object.hasOwn(SEIZ,sz||''),sporten=ALLEEN[sz]?[ALLEEN[sz]]:['tennis','padel'];
+const nu=new Date(),vandaag=[nu.getFullYear(),nu.getMonth()+1,nu.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
+const los=`Heb je geen team, maar wil je wel meespelen? Stuur dan een mail naar ${sporten.map(s=>`<a href="mailto:${adres(s)}" style="overflow-wrap:anywhere">${adres(s)}</a>${sporten.length>1?` (${s})`:''}`).join(' of ')}.`;
+const hs=s=>s[0].toUpperCase()+s.slice(1),net=s=>s.replace(/\s+/g,' ').trim(),dagen=s=>Object.keys(DAG).filter(d=>AANBOD[s+'-'+d]&&(!ALLEEN[sz]||['vr','za','zo'].includes(d)));
+const SL='tpv-inschrijven-'+sz;let F={sport:ALLEEN[sz]||'',day:'',cat:'',wens:'',captain:'',mail:'',mee:true,spelers:['','',''],note:'',ok:false},fout={};
+try{const b=JSON.parse(sessionStorage.getItem(SL));if(b&&Array.isArray(b.spelers))F={...F,...b}}catch{}
+const bewaar=()=>{try{sessionStorage.setItem(SL,JSON.stringify(F))}catch{}};
+const f=(k)=>fout[k]?`<p class="fout" id="e-${k}">${esc(fout[k])}</p>`:'',a=k=>fout[k]?`aria-invalid="true" aria-describedby="e-${k}"`:'';
+const opt=(l,v,leeg)=>(leeg?`<option value="">${leeg}</option>`:'')+l.map(([k,t])=>`<option value="${esc(k)}" ${String(k)===String(v)?'selected':''}>${esc(t)}</option>`).join('');
+const cats=()=>(AANBOD[F.sport+'-'+F.day]||[]).map(c=>[c[0],c[0]]),nr=i=>i+(F.mee?2:1);
+function form(){$('app').innerHTML=`<p>Vul dit formulier in als aanvoerder, voor je hele team.${T?` Inschrijven kan tot en met <b>${laatste()}</b>.`:''}</p><p class="mut">${los}</p><form id="fo" novalidate>
+<div class="two"><div><label for="sport">Sport</label><select id="sport" ${a('sport')}>${opt(sporten.map(s=>[s,hs(s)]),F.sport,sporten.length>1?'Kies':'')}</select>${f('sport')}</div><div><label for="day">Speeldag</label><select id="day" ${a('day')} ${F.sport?'':'disabled'}>${opt(F.sport?dagen(F.sport).map(d=>[d,DAG[d]]):[],F.day,'Kies')}</select>${f('day')}</div></div>
+<label for="cat">Categorie</label><select id="cat" ${a('cat')} ${F.day?'':'disabled'}>${opt(cats(),F.cat,F.day?'Kies':'Kies eerst sport en speeldag')}</select>${f('cat')}
+<label for="wens">Gewenste klasse</label><select id="wens">${opt([1,2,3,4,5,6,7,8].map(n=>[n,n+'e klasse']),F.wens,'Geen voorkeur')}</select><p class="mut" style="margin-top:5px">De KNLTB bepaalt de klasse.</p>
+<h2>Aanvoerder</h2><label for="captain">Voor- en achternaam</label><input id="captain" maxlength="60" autocomplete="name" value="${esc(F.captain)}" ${a('captain')}>${f('captain')}
+<label for="mail">Mailadres</label><input id="mail" type="email" maxlength="100" autocomplete="email" autocapitalize="off" value="${esc(F.mail)}" ${a('mail')}>${f('mail')}
+<label class="vink" for="mee"><input type="checkbox" id="mee" ${F.mee?'checked':''}><span>Ik speel zelf mee in dit team</span></label>
+<h2>${F.mee?'Medespelers':'Spelers'}</h2><p class="mut">Minimaal 4 spelers${F.mee?', jijzelf meegeteld':''}. We raden er 6 aan. Vul voor- en achternaam in.</p>
+${F.spelers.map((s,i)=>`<label for="s${i}">Speler ${nr(i)}</label><input id="s${i}" data-s="${i}" maxlength="60" autocomplete="off" value="${esc(s)}" ${a('s'+i)}>${f('s'+i)}`).join('')}${f('spelers')}
+${F.spelers.length<13?'<button type="button" id="bij">Speler toevoegen</button>':''}
+<label for="note">Opmerking (mag leeg blijven)</label><textarea id="note" rows="3" maxlength="300">${esc(F.note)}</textarea>
+<label class="vink" for="ok" style="margin-top:16px"><input type="checkbox" id="ok" ${F.ok?'checked':''} ${a('ok')}><span>Mijn medespelers weten dat ik hun naam doorgeef voor de competitie.</span></label>${f('ok')}
+<button class="pri" type="submit" style="margin-top:18px">Verder naar de mail</button></form>`}
+const laatste=()=>{const d=new Date(T+'T12:00');d.setDate(d.getDate()-1);return d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'})};
+function lees(){for(const k of['sport','day','cat','wens','captain','mail','note'])F[k]=$(k).value;F.mee=$('mee').checked;F.ok=$('ok').checked;document.querySelectorAll('[data-s]').forEach(x=>F.spelers[x.dataset.s]=x.value);bewaar()}
+const naamOk=s=>/^\S*\p{L}\S*( \S+)+$/u.test(s)&&!/[@:\d]/.test(s);
+function check(){fout={};const c=net(F.captain),l=F.spelers.map(net),k=s=>s.toLowerCase();
+if(!F.sport)fout.sport='Kies een sport.';if(!F.day)fout.day='Kies een speeldag.';if(F.sport&&F.day&&!F.cat)fout.cat='Kies een categorie.';
+if(!naamOk(c))fout.captain='Vul je voor- en achternaam in.';if(!/^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/i.test(F.mail.trim()))fout.mail='Dit mailadres klopt niet.';
+const al=F.mee?[k(c)]:[];l.forEach((s,i)=>{if(!s)return;if(!naamOk(s))fout['s'+i]='Vul voor- en achternaam in.';else if(al.includes(k(s)))fout['s'+i]='Deze speler staat er al bij.';al.push(k(s))});
+const n=l.filter(Boolean).length+(F.mee?1:0);if(n<4)fout.spelers=`Je hebt nu ${n} ${n===1?'speler':'spelers'}. Je hebt er minimaal 4 nodig.`;if(!F.ok)fout.ok='Zet dit vinkje aan om verder te gaan.';return !Object.keys(fout).length}
+const tekst=()=>['INSCHRIJFFORMULIER TPV','Seizoen: '+SEIZ[sz],'Sport: '+hs(F.sport),'Speeldag: '+DAG[F.day],'Categorie: '+F.cat,'Gewenste klasse: '+(F.wens?F.wens+'e klasse':'geen voorkeur'),'','Aanvoerder: '+net(F.captain),'Mailadres: '+F.mail.trim().toLowerCase(),'','Spelers:',...[...(F.mee?[F.captain]:[]),...F.spelers].map(net).filter(Boolean).map((s,i)=>`${i+1}. ${s}`),'','Opmerking: '+(net(F.note)||'geen'),'EINDE FORMULIER'].join('\n');
+function klaar(){const t=tekst(),m=adres(F.sport),o=`Inschrijving ${F.sport} ${DAG[F.day].toLowerCase()}, team ${net(F.captain)}`,e=encodeURIComponent;
+$('app').innerHTML=`<div class="vak let"><p><b>Je bent er bijna.</b> Je team is pas ingeschreven als je de mail hebt verstuurd.</p></div><a class="btn pri" id="ma" href="mailto:${m}?subject=${e(o)}&body=${e(t.replace(/\n/g,'\r\n')+'\r\n')}">Open de mail en verstuur hem</a><p class="mut" style="margin-top:8px">Verander niets aan de tekst, dan kunnen we hem goed inlezen.</p>
+<h2>Opent er geen mail?</h2><p>Kopieer de tekst en stuur die zelf naar <b style="overflow-wrap:anywhere">${m}</b>.</p><div class="two"><button id="kt">Kopieer tekst</button><button id="ka">Kopieer adres</button></div><p id="mel" role="status" class="mut" style="margin-top:8px"></p>
+<div class="vak"><pre id="tk">${esc(t)}</pre></div><button id="terug">Terug om iets te wijzigen</button>`;scrollTo(0,0);
+const kop=(b,x,n)=>$(b).onclick=async()=>{try{await navigator.clipboard.writeText(x);$('mel').textContent=n+' gekopieerd.'}catch{getSelection().selectAllChildren($('tk'));$('mel').textContent='Kopiëren lukt hier niet. Selecteer de tekst en kopieer hem zelf.'}};kop('kt',t,'Tekst');kop('ka',m,'Adres');$('terug').onclick=()=>{form();scrollTo(0,0)}}
+document.addEventListener('input',e=>{if($('fo')?.contains(e.target))lees()});
+document.addEventListener('change',e=>{const i=e.target.id;if(!$('fo')||!['sport','day','mee'].includes(i))return;lees();if(i==='sport'){if(!dagen(F.sport).includes(F.day))F.day='';F.cat=''}if(i==='day')F.cat='';fout={};bewaar();form();$(i).focus()});
+document.addEventListener('click',e=>{if(e.target.id==='bij'){lees();F.spelers.push('');bewaar();form();$('s'+(F.spelers.length-1)).focus()}});
+document.addEventListener('submit',e=>{e.preventDefault();lees();if(check())return klaar();form();const x=document.querySelector('[aria-invalid=true]')||$('e-spelers');x.focus?.();x.scrollIntoView({block:'center'})});
+if(goed)$('sub').textContent=`${SZN[sz]}competitie ${ALLEEN[sz]?ALLEEN[sz]+' ':''}2027`;
+if(!goed)$('app').innerHTML=`<div class="vak"><p><b>Deze link is niet compleet.</b></p><p>Gebruik de link of de QR-code die je van de competitieleiding hebt gekregen.</p></div><p>${los}</p>`;
+else if(T&&vandaag>=T)$('app').innerHTML=`<div class="vak"><p><b>De inschrijving is gesloten.</b></p><p>Inschrijven kon tot en met ${laatste()}.</p></div><p>Toch nog een vraag? Mail ${sporten.map(s=>`<a href="mailto:${adres(s)}" style="overflow-wrap:anywhere">${adres(s)}</a>${sporten.length>1?` (${s})`:''}`).join(' of ')}.</p>`;
+else form();
+}
+</script></body></html>
