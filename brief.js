@@ -61,7 +61,7 @@ window.maakBrief = async (g) => {
   kop('Competitiebijdrage', 40); p('Je betaalt de bijdrage in één keer voor het hele team en verrekent die zelf met je teamgenoten.');
   const cols = g.wie.filter((s) => g.bijdrage[s].length); plek(9 + Math.max(...cols.map((s) => g.bijdrage[s].length)) * 6.8);
   const by = y; let ey = y; cols.forEach((s, i) => { y = by; tabel([[s[0].toUpperCase() + s.slice(1), 54], ['Per team', 28, 'r']], g.bijdrage[s], { kl: kleur[s], x0: L + i * 92 }); ey = Math.max(ey, y); }); y = ey;
-  p(`Maak het bedrag vóór **${g.betaal}** over op **${g.rek}**, ten name van Tennis- en padelvereniging Voerendaal. Vermeld **${g.sz}** en de naam van de aanvoerder.${g.meer ? ' Ben je aanvoerder van meer teams, zet dan ook de categorie erbij.' : ''}`);
+  p(`Maak het bedrag vóór **${g.betaal}** over op **${g.rek}**, ten name van Tennis- en padelvereniging Voerendaal. Vermeld **${g.sz}** en de naam van de aanvoerder.${g.meer ? ' Ben je aanvoerder van meer teams? Maak de bijdrage dan per team apart over, met de categorie erbij.' : ''}`);
   p('Komt een team niet opdagen of trekt het zich terug, dan kan de KNLTB een boete geven. Die verhaalt de club op de leden van het team.');
   kop('Opstelling, uitslagen en fair play', 30); p('Voer na afloop van de speeldag meteen de uitslagen in. Speel je uit, controleer ze dan voordat je het park verlaat. Fair play staat bij ons hoog in het vaandel, op en naast de baan.');
   const t = 'https://www.tennis.nl/alles-over-tennis/', n = 'https://www.nlpadel.nl/alles-over-padel/speel-padel/';

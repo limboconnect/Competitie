@@ -33,6 +33,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.37.1** (28 december 2026): duidelijker betalen bij aanvoerders met meer teams, uitleg bij het aantal mailadressen
 - **1.37.0** (28 december 2026): in het schema staan HD en DD, GD en jeugd in aparte groepen als ze op andere data spelen
 - **1.36.1** (28 december 2026): categorieën padel met de namen van de KNLTB, 15+ herkennen in de mail
 - **1.36.0** (28 december 2026): categorie bij teams met dezelfde naam, en altijd bij Betaald, de lijst voor de penningmeester en de stickers
