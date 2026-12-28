@@ -32,6 +32,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.29.0** (28 december 2026): instellingen voor banen, maxima, tijden, datums en contact
 - **1.28.2** (27 december 2026): kantinedienst in het weekend houdt rekening met de begintijden van tennis en padel
 - **1.28.1** (27 december 2026): padel in het weekend met starttijden 10.00 en 13.00 uur, en een melding bij meer dan 4 teams
 - **1.28.0** (27 december 2026): aanvoerdersbrief met bijlagen als pdf, gevuld met de gegevens uit de app
@@ -87,7 +88,7 @@ Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijzigin
 - **1.1.0** (26 december 2026): banenindeling padel (vrijdag 1 baan per team, weekend 2) en meer uitleg in het bericht aan aanvoerders
 - **1.0.0** (26 december 2026): eerste versie
 
-Het label "Testversie" haal je weg door `TEST` in `koppeling.js` op `false` te zetten en het blok TEST uit `handleiding.html` te halen.
+Het label "Testversie" zet je in de app uit bij Menu, Instellingen. Haal dan ook het blok TEST uit `handleiding.html`.
 
 ## Copyright
 

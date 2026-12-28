@@ -1,10 +1,10 @@
 // Verbindt de app met Supabase: inloggen, gegevens lezen en opslaan, en Excel-bestanden bewaren op het toestel.
 // © 2026 Ilja Lemmens
 {
-const VERSIE = '1.28.2', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
-// Testversie: zet TEST op false zodra de app leidend wordt. Haal dan ook het blok TEST uit handleiding.html.
-const TEST = true;
-window.TPV_TEST = TEST;
+const VERSIE = '1.29.0', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
+// Testversie staat aan of uit bij Instellingen. Voor het inloggen is dat alleen bekend als het op dit toestel eerder is gelezen.
+let TEST = false; try { TEST = localStorage.getItem('tpv-test') === '1'; } catch {}
+Object.defineProperty(window, 'TPV_TEST', { get: () => { const aan = cache.get('days/info-instel')?.test !== false; try { localStorage.setItem('tpv-test', aan ? '1' : '0'); } catch {} return aan; } });
 const cfg = window.TPV_CONFIG || {}, el = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; };
 const sb = cfg.url && cfg.key ? supabase.createClient(cfg.url, cfg.key) : null;
 
@@ -86,6 +86,7 @@ function mijnNaam() {
 }
 
 const ICOON = {
+  tand: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>',
   naam: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/>',
   slot: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   bak: '<path d="M12 3v11M8 10l4 4 4-4M4 17v3h16v-3"/>',
@@ -96,7 +97,7 @@ const regel = (t, id, ic, kop, uitleg) => `<${t} ${t === 'a' ? 'href="handleidin
 // Onder elk scherm: je naam, wie er in de app is en een menu met de rest.
 function account(mail) {
   const kaart = el('<footer id="account"><div class="wieik"><span class="av" aria-hidden="true"></span><span><b id="a-naam"></b><small id="a-hier"></small></span><button type="button" id="a-menu">Menu</button></div><p class="recht">' + RECHT + '</p></footer>');
-  const v = el(`<dialog id="menu" aria-labelledby="m-kop"><div class="sh"><h2 id="m-kop" style="margin:0"></h2><button type="button">Sluiten</button></div><div class="sb"><p class="mut" id="a-mail"></p>${regel('button', 'a-nm', 'naam', 'Mijn naam', 'Zo zien de anderen jou')}${regel('button', 'a-ww', 'slot', 'Wachtwoord wijzigen', 'Voor deze app')}${regel('button', 'a-bu', 'bak', 'Back-up en beheer', 'Back-up, laatste wijzigingen en leegmaken')}${regel('a', 'a-hl', 'boek', 'Handleiding', 'Uitleg per onderwerp')}${regel('button', 'a-uit', 'uit', 'Uitloggen', 'Op dit apparaat')}</div></dialog>`);
+  const v = el(`<dialog id="menu" aria-labelledby="m-kop"><div class="sh"><h2 id="m-kop" style="margin:0"></h2><button type="button">Sluiten</button></div><div class="sb"><p class="mut" id="a-mail"></p>${regel('button', 'a-nm', 'naam', 'Mijn naam', 'Zo zien de anderen jou')}${regel('button', 'a-in', 'tand', 'Instellingen', 'Banen, tijden, datums en contact')}${regel('button', 'a-ww', 'slot', 'Wachtwoord wijzigen', 'Voor deze app')}${regel('button', 'a-bu', 'bak', 'Back-up en beheer', 'Back-up, laatste wijzigingen en leegmaken')}${regel('a', 'a-hl', 'boek', 'Handleiding', 'Uitleg per onderwerp')}${regel('button', 'a-uit', 'uit', 'Uitloggen', 'Op dit apparaat')}</div></dialog>`);
   v.querySelector('#a-mail').textContent = mail;
   kaart.querySelector('#a-menu').onclick = () => v.showModal();
   v.querySelector('.sh button').onclick = () => v.close();
@@ -104,6 +105,7 @@ function account(mail) {
   v.addEventListener('click', (e) => { if (e.target === v || e.target.closest('button.mr')) v.close(); }, true);
   v.querySelector('#a-uit').onclick = () => sb.auth.signOut({ scope: 'local' });
   v.querySelector('#a-bu').onclick = beheer;
+  v.querySelector('#a-in').onclick = () => window.TPV_INSTEL();
   v.querySelector('#a-nm').onclick = () => (ik ? mijnNaam() : alert('Dit werkt zodra de beheerder de database heeft bijgewerkt.'));
   v.querySelector('#a-ww').onclick = () => {
     const d = el(`<dialog id="wwdlg"><div class="sh"><h2 style="margin:0">Wachtwoord wijzigen</h2><button type="button">Sluiten</button></div><form class="sb"><label for="w-1">Nieuw wachtwoord</label><input id="w-1" type="password" autocomplete="new-password" minlength="10" required><label for="w-2">Nog een keer</label><input id="w-2" type="password" autocomplete="new-password" minlength="10" required><p class="mut">Minimaal 10 tekens.</p><button class="pri" type="submit">Opslaan</button><p role="status"></p></form></dialog>`);
@@ -223,7 +225,8 @@ function wijzigingen() {
     if (n === 'solo') return `Losse speler ${d.name || ''}`;
     if (n === 'comps') return `Speeldata ${d.sport || ''} ${{ do: 'donderdag', vr: 'vrijdag', za: 'zaterdag', zo: 'zondag' }[d.day || p.split('-').at(-1)] || ''}, ${(SZ[d.season || 'vj27'] || '').toLowerCase()}`;
     if (/^\d{4}-/.test(k)) return `Kantinedienst ${dag(k)}`;
-    if (k === 'info-algemeen') return 'Sleutel en envelop, handtekening';
+    if (k === 'info-algemeen') return 'Contact, sleutel en envelop';
+    if (k === 'info-instel') return 'Instellingen';
     return `Prijzen en betaalgegevens, ${(SZ[k.slice(5)] || '').toLowerCase()}`;
   };
   const l = [...meta].filter(([p]) => p !== 'days/info-backup' && cache.has(p)).sort((a, b) => new Date(b[1].op) - new Date(a[1].op)).slice(0, 10), v = el('<div class="vak"></div>');
