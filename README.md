@@ -32,6 +32,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.31.3** (28 december 2026): overzichten delen op de pc naast elkaar, papierformaat bij de pdf en geen vraagtekens meer op inhaaldagen
 - **1.31.2** (28 december 2026): melding bij een leeg seizoen, Teams opent zonder filter en Totaal en Kantine netter op de pc
 - **1.31.1** (28 december 2026): Mail alle aanvoerders op de pc met links de berichten en rechts de tekst
 - **1.31.0** (28 december 2026): grote vensters op de pc in twee kolommen en de handleiding op de pc met inhoud links en afbeeldingen naast de tekst
