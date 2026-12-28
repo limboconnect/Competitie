@@ -33,6 +33,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.39.0** (28 december 2026): Over deze app in het menu, met de beheerder; handleiding en afbeeldingen bijgewerkt
 - **1.38.0** (28 december 2026): Totaal > Bijdragen met categorie en groepen, op de pc in twee kolommen; lange uitleg in de Excel-export loopt door op de volgende regel
 - **1.37.1** (28 december 2026): duidelijker betalen bij aanvoerders met meer teams, uitleg bij het aantal mailadressen
 - **1.37.0** (28 december 2026): in het schema staan HD en DD, GD en jeugd in aparte groepen als ze op andere data spelen

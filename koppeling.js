@@ -1,7 +1,7 @@
 // Verbindt de app met Supabase: inloggen, gegevens lezen en opslaan, en Excel-bestanden bewaren op het toestel.
 // © 2026 Ilja Lemmens
 {
-const VERSIE = '1.38.0', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
+const VERSIE = '1.39.0', MAKER = 'Ilja Lemmens', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
 // Testversie staat aan of uit bij Instellingen. Voor het inloggen is dat alleen bekend als het op dit toestel eerder is gelezen.
 let TEST = false; try { TEST = localStorage.getItem('tpv-test') === '1'; } catch {}
 Object.defineProperty(window, 'TPV_TEST', { get: () => { const aan = cache.get('days/info-instel')?.test !== false; try { localStorage.setItem('tpv-test', aan ? '1' : '0'); } catch {} return aan; } });
@@ -38,7 +38,7 @@ const toegang = (async () => {
     const { data: mag, error } = await sb.rpc('is_leiding');
     if (error) { melding('De database reageert niet. Controleer je verbinding en open de app opnieuw.'); return new Promise(() => {}); }
     if (mag) break;
-    await sb.auth.signOut({ scope: 'local' }); sessie = null; melding('Dit mailadres heeft geen toegang. Vraag de beheerder om je toe te voegen.');
+    await sb.auth.signOut({ scope: 'local' }); sessie = null; melding('Dit mailadres heeft geen toegang. Vraag de beheerder, ' + MAKER + ', om je toe te voegen.');
   }
   open = true; poort.remove();
   sb.auth.onAuthStateChange((g) => { if (g === 'SIGNED_OUT') location.reload(); });
@@ -74,6 +74,15 @@ async function aanwezig(user) {
   // Wie de app twee minuten niet in beeld heeft, telt niet meer mee.
   document.addEventListener('visibilitychange', () => { clearTimeout(timer); if (document.hidden) timer = setTimeout(() => klaar && kanaal.untrack(), 120000); else meldMij(); });
 }
+// Wie de app gemaakt heeft en wie helpt als er iets niet goed gaat. De contactgegevens vult de leiding in bij Instellingen.
+function over() {
+  const a = cache.get('days/info-algemeen') || {}, naam = String(a.beheerder || '').trim() || MAKER, bereik = String(a.beheercontact || '').trim();
+  const d = el(`<dialog id="ovdlg" aria-labelledby="ov-kop"><div class="sh"><h2 id="ov-kop" style="margin:0">Over deze app</h2><button type="button">Sluiten</button></div><div class="sb"><p><b>TPV Competitie</b>, versie ${VERSIE}<br>Gemaakt door ${MAKER}</p><h2>Vragen of gaat er iets niet goed?</h2><p>Neem contact op met de beheerder.</p><section class="vak"><div class="post"><span>Beheerder</span><b id="ov-n"></b></div><div class="post"><span>Bereikbaar via</span><b id="ov-c" style="overflow-wrap:anywhere;text-align:right"></b></div></section><p class="mut" id="ov-u" hidden>Vul dit in bij Instellingen, onder Vereniging en contact.</p><p class="mut" style="margin-top:14px">Vermeld erbij wat je deed, wat je zag en welke versie je gebruikt. Een schermafbeelding helpt ook.</p></div></dialog>`);
+  d.querySelector('#ov-n').textContent = naam; const c = d.querySelector('#ov-c'), m = bereik.match(/[^\s,;<>]+@[^\s,;<>]+\.[a-z]{2,}/i);
+  if (m && m[0] === bereik) { const l = document.createElement('a'); l.href = 'mailto:' + encodeURIComponent(bereik).replace('%40', '@') + '?subject=' + encodeURIComponent('TPV Competitie, versie ' + VERSIE); l.textContent = bereik; l.style.color = 'var(--link)'; c.append(l); } else c.textContent = bereik || 'Nog niet ingevuld';
+  d.querySelector('#ov-u').hidden = !!bereik;
+  document.body.append(d); d.showModal(); d.onclose = () => d.remove(); d.querySelector('.sh button').onclick = () => d.close();
+}
 function mijnNaam() {
   const d = el('<dialog id="nmdlg"><div class="sh"><h2 style="margin:0">Mijn naam</h2><button type="button">Sluiten</button></div><form class="sb"><p class="mut">Deze naam zien de anderen als je in de app bent of iets wijzigt.</p><label for="n-1">Naam</label><input id="n-1" maxlength="30" required autocomplete="given-name"><div class="acts"><button class="pri" type="submit">Opslaan</button></div><p role="status"></p></form></dialog>');
   document.body.append(d); d.querySelector('input').value = ik; d.showModal(); d.onclose = () => d.remove(); d.querySelector('.sh button').onclick = () => d.close();
@@ -91,13 +100,14 @@ const ICOON = {
   slot: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   bak: '<path d="M12 3v11M8 10l4 4 4-4M4 17v3h16v-3"/>',
   boek: '<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2zM4 20a2 2 0 0 0 2 1h13v-3"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.1"/>',
   uit: '<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>',
 };
 const regel = (t, id, ic, kop, uitleg) => `<${t} ${t === 'a' ? 'href="handleiding.html"' : 'type="button"'} id="${id}" class="mr"><svg viewBox="0 0 24 24" aria-hidden="true">${ICOON[ic]}</svg><span>${kop}<small>${uitleg}</small></span><i aria-hidden="true">›</i></${t}>`;
 // Onder elk scherm: je naam, wie er in de app is en een menu met de rest.
 function account(mail) {
   const kaart = el('<footer id="account"><div class="wieik"><span class="av" aria-hidden="true"></span><span><b id="a-naam"></b><small id="a-hier"></small></span><button type="button" id="a-menu">Menu</button></div><p class="recht">' + RECHT + '</p></footer>');
-  const v = el(`<dialog id="menu" aria-labelledby="m-kop"><div class="sh"><h2 id="m-kop" style="margin:0"></h2><button type="button">Sluiten</button></div><div class="sb"><p class="mut" id="a-mail"></p>${regel('button', 'a-nm', 'naam', 'Mijn naam', 'Zo zien de anderen jou')}${regel('button', 'a-in', 'tand', 'Instellingen', 'Banen, tijden, datums en contact')}${regel('button', 'a-ww', 'slot', 'Wachtwoord wijzigen', 'Voor deze app')}${regel('button', 'a-bu', 'bak', 'Back-up en beheer', 'Back-up, laatste wijzigingen en leegmaken')}${regel('a', 'a-hl', 'boek', 'Handleiding', 'Uitleg per onderwerp')}${regel('button', 'a-uit', 'uit', 'Uitloggen', 'Op dit apparaat')}</div></dialog>`);
+  const v = el(`<dialog id="menu" aria-labelledby="m-kop"><div class="sh"><h2 id="m-kop" style="margin:0"></h2><button type="button">Sluiten</button></div><div class="sb"><p class="mut" id="a-mail"></p>${regel('button', 'a-nm', 'naam', 'Mijn naam', 'Zo zien de anderen jou')}${regel('button', 'a-in', 'tand', 'Instellingen', 'Banen, tijden, datums en contact')}${regel('button', 'a-ww', 'slot', 'Wachtwoord wijzigen', 'Voor deze app')}${regel('button', 'a-bu', 'bak', 'Back-up en beheer', 'Back-up, laatste wijzigingen en leegmaken')}${regel('a', 'a-hl', 'boek', 'Handleiding', 'Uitleg per onderwerp')}${regel('button', 'a-ov', 'info', 'Over deze app', 'Maker, versie en hulp')}${regel('button', 'a-uit', 'uit', 'Uitloggen', 'Op dit apparaat')}</div></dialog>`);
   v.querySelector('#a-mail').textContent = mail;
   kaart.querySelector('#a-menu').onclick = () => v.showModal();
   v.querySelector('.sh button').onclick = () => v.close();
@@ -105,6 +115,7 @@ function account(mail) {
   v.addEventListener('click', (e) => { if (e.target === v || e.target.closest('button.mr')) v.close(); }, true);
   v.querySelector('#a-uit').onclick = () => sb.auth.signOut({ scope: 'local' });
   v.querySelector('#a-bu').onclick = beheer;
+  v.querySelector('#a-ov').onclick = over;
   v.querySelector('#a-in').onclick = () => window.TPV_INSTEL();
   v.querySelector('#a-nm').onclick = () => (ik ? mijnNaam() : alert('Dit werkt zodra de beheerder de database heeft bijgewerkt.'));
   v.querySelector('#a-ww').onclick = () => {
