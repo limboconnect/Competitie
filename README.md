@@ -34,6 +34,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.44.0** (29 december 2026): losse spelers bovenaan Teams en op Start, knoppen bij Teams op volgorde
 - **1.43.1** (29 december 2026): WhatsApp-berichten zonder vraagtekens, en de categorie bij dubbele namen maar één keer
 - **1.43.0** (29 december 2026): knop Open in WhatsApp bij een speeldag, een verplaatste wedstrijd en het inschrijfformulier
 - **1.42.0** (29 december 2026): Instellingen, je naam en de versie links in de balk op de pc, en een knop Meer op de telefoon; Back-up en beheer staat bij Instellingen
