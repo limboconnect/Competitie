@@ -34,6 +34,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.41.1** (29 december 2026): eigen starttijden voor padel op zaterdag, 11.00 en 14.00 uur, vanwege de mixochtend
 - **1.41.0** (29 december 2026): de app maakt de Excel-export helemaal zelf, een eigen Excel-document kiezen hoeft niet meer
 - **1.40.0** (28 december 2026): inschrijfformulier voor aanvoerders (`inschrijven.html`), delen als bericht of poster met QR-code, en de mail ervan inlezen
 - **1.39.2** (28 december 2026): oude, vervangen tabbladen gaan niet meer verborgen mee in de Excel-export
