@@ -34,6 +34,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.45.0** (29 december 2026): lijst met banen die in de ClubApp gereserveerd moeten worden, met seintje bij wijzigingen
 - **1.44.2** (29 december 2026): Eerlijk verdelen wisselt tennis en padel af als teams evenveel diensten hebben
 - **1.44.1** (29 december 2026): kantinedienst komt vrij als het team niet meer thuis speelt
 - **1.44.0** (29 december 2026): losse spelers bovenaan Teams en op Start, knoppen bij Teams op volgorde

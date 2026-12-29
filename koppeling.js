@@ -1,7 +1,7 @@
 // Verbindt de app met Supabase: inloggen, gegevens lezen en opslaan, en bestanden opslaan op het toestel.
 // © 2026 Ilja Lemmens
 {
-const VERSIE = '1.44.2', MAKER = 'Ilja Lemmens', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
+const VERSIE = '1.45.0', MAKER = 'Ilja Lemmens', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
 // Testversie staat aan of uit bij Instellingen. Voor het inloggen is dat alleen bekend als het op dit toestel eerder is gelezen.
 let TEST = false; try { TEST = localStorage.getItem('tpv-test') === '1'; } catch {}
 Object.defineProperty(window, 'TPV_TEST', { get: () => { const aan = cache.get('days/info-instel')?.test !== false; try { localStorage.setItem('tpv-test', aan ? '1' : '0'); } catch {} return aan; } });
@@ -135,6 +135,7 @@ function account(mail) {
 const cache = new Map(), meta = new Map(), luister = [];
 const merk = (p, r) => { if (r && r.updated_at) meta.set(p, { op: r.updated_at, door: r.door || '' }); };
 const merkMij = (p) => meta.set(p, { op: new Date().toISOString(), door: ik });
+window.TPV_NAAM = () => ik || mailNaam;
 window.TPV_LAATST = (p) => meta.get(p);
 let geladen = null;
 const deel = (p) => p.slice(0, p.indexOf('/'));
@@ -213,6 +214,7 @@ function zonderDiensten(docs, s) {
     const d = { ...x.data }, van = data[dag];
     if (van && van.has(s) && van.size === 1) return [];
     for (const k of ['open', 'steun', 'sluit']) if (ids.has(d[k])) delete d[k];
+    if (d.res) { d.res = { ...d.res }; delete d.res[s]; if (!Object.keys(d.res).length) delete d.res; }
     return Object.values(d).some(Boolean) ? [{ ...x, data: d }] : [];
   });
 }
@@ -235,7 +237,7 @@ function wijzigingen() {
     if (n === 'teams') return `Team ${d.name || ''}, ${d.sport || ''} ${(SZ[d.season || 'vj27'] || '').toLowerCase()}`;
     if (n === 'solo') return `Losse speler ${d.name || ''}`;
     if (n === 'comps') return `Speeldata ${d.sport || ''} ${{ do: 'donderdag', vr: 'vrijdag', za: 'zaterdag', zo: 'zondag' }[d.day || p.split('-').at(-1)] || ''}, ${(SZ[d.season || 'vj27'] || '').toLowerCase()}`;
-    if (/^\d{4}-/.test(k)) return `Kantinedienst ${dag(k)}`;
+    if (/^\d{4}-/.test(k)) return `Kantine en banen ${dag(k)}`;
     if (k === 'info-algemeen') return 'Contact, sleutel en envelop';
     if (k === 'info-instel') return 'Instellingen';
     return `Prijzen en betaalgegevens, ${(SZ[k.slice(5)] || '').toLowerCase()}`;
