@@ -34,6 +34,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.43.0** (29 december 2026): knop Open in WhatsApp bij een speeldag, een verplaatste wedstrijd en het inschrijfformulier
 - **1.42.0** (29 december 2026): Instellingen, je naam en de versie links in de balk op de pc, en een knop Meer op de telefoon; Back-up en beheer staat bij Instellingen
 - **1.41.2** (29 december 2026): kantinedienst op zaterdag en zondag met eigen tijden
 - **1.41.1** (29 december 2026): eigen starttijden voor padel op zaterdag, 11.00 en 14.00 uur, vanwege de mixochtend
