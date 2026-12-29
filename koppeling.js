@@ -1,7 +1,7 @@
 // Verbindt de app met Supabase: inloggen, gegevens lezen en opslaan, en bestanden opslaan op het toestel.
 // © 2026 Ilja Lemmens
 {
-const VERSIE = '1.41.2', MAKER = 'Ilja Lemmens', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
+const VERSIE = '1.42.0', MAKER = 'Ilja Lemmens', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
 // Testversie staat aan of uit bij Instellingen. Voor het inloggen is dat alleen bekend als het op dit toestel eerder is gelezen.
 let TEST = false; try { TEST = localStorage.getItem('tpv-test') === '1'; } catch {}
 Object.defineProperty(window, 'TPV_TEST', { get: () => { const aan = cache.get('days/info-instel')?.test !== false; try { localStorage.setItem('tpv-test', aan ? '1' : '0'); } catch {} return aan; } });
@@ -52,13 +52,13 @@ const toegang = (async () => {
 let ik = '', mailNaam = '', mijn = '', hier = [], kanaal = null;
 const opsom = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} en ${l.at(-1)}`);
 function toonHier() {
-  const balk = document.querySelector('#samen'), voet = document.querySelector('#a-hier');
+  const balk = document.querySelector('#samen'), voet = document.querySelectorAll('.a-hier');
   if (balk) { balk.hidden = !hier.length; balk.querySelector('span').textContent = `Ook in de app: ${opsom(hier)}`; }
-  if (!voet) return;
+  if (!voet.length) return;
   const naam = ik || mailNaam;
   for (const q of ['#a-naam', '#m-kop']) document.querySelector(q).textContent = naam;
   document.querySelector('.av').textContent = naam.charAt(0).toUpperCase(); document.querySelector('.av').classList.toggle('aan', !!ik);
-  voet.textContent = ik ? (hier.length ? `Ook in de app: ${opsom(hier)}` : 'Alleen jij bent nu in de app') : '';
+  for (const x of voet) x.textContent = ik ? (hier.length ? `Ook in de app: ${opsom(hier)}` : 'Alleen jij bent nu in de app') : '';
 }
 async function aanwezig(user) {
   const { data, error } = await sb.rpc('wie_ben_ik'); if (error || !data) return;
@@ -98,23 +98,23 @@ const ICOON = {
   tand: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>',
   naam: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/>',
   slot: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
-  bak: '<path d="M12 3v11M8 10l4 4 4-4M4 17v3h16v-3"/>',
   boek: '<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2zM4 20a2 2 0 0 0 2 1h13v-3"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.1"/>',
   uit: '<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>',
 };
 const regel = (t, id, ic, kop, uitleg) => `<${t} ${t === 'a' ? 'href="handleiding.html"' : 'type="button"'} id="${id}" class="mr"><svg viewBox="0 0 24 24" aria-hidden="true">${ICOON[ic]}</svg><span>${kop}<small>${uitleg}</small></span><i aria-hidden="true">›</i></${t}>`;
-// Onder elk scherm: je naam, wie er in de app is en een menu met de rest.
+// Pc: onder in de linkerbalk staan Instellingen, je naam met een menu, en de versie. Telefoon: hetzelfde achter de knop Meer in de onderste balk.
 function account(mail) {
-  const kaart = el('<footer id="account"><div class="wieik"><span class="av" aria-hidden="true"></span><span><b id="a-naam"></b><small id="a-hier"></small></span><button type="button" id="a-menu">Menu</button></div><p class="recht">' + RECHT + '</p></footer>');
-  const v = el(`<dialog id="menu" aria-labelledby="m-kop"><div class="sh"><h2 id="m-kop" style="margin:0"></h2><button type="button">Sluiten</button></div><div class="sb"><p class="mut" id="a-mail"></p>${regel('button', 'a-nm', 'naam', 'Mijn naam', 'Zo zien de anderen jou')}${regel('button', 'a-in', 'tand', 'Instellingen', 'Banen, tijden, datums en contact')}${regel('button', 'a-ww', 'slot', 'Wachtwoord wijzigen', 'Voor deze app')}${regel('button', 'a-bu', 'bak', 'Back-up en beheer', 'Back-up, laatste wijzigingen en leegmaken')}${regel('a', 'a-hl', 'boek', 'Handleiding', 'Uitleg per onderwerp')}${regel('button', 'a-ov', 'info', 'Over deze app', 'Maker, versie en hulp')}${regel('button', 'a-uit', 'uit', 'Uitloggen', 'Op dit apparaat')}</div></dialog>`);
+  const kaart = el(`<footer id="account"><button type="button" id="a-inst"><svg viewBox="0 0 24 24" aria-hidden="true">${ICOON.tand}</svg>Instellingen</button><button type="button" id="a-menu" aria-haspopup="dialog"><span class="av" aria-hidden="true"></span><span><b id="a-naam"></b><small class="a-hier" id="a-hier"></small></span><i aria-hidden="true">›</i></button><p class="recht">${RECHT}</p></footer>`);
+  const v = el(`<dialog id="menu" aria-labelledby="m-kop"><div class="sh"><h2 id="m-kop" style="margin:0"></h2><button type="button">Sluiten</button></div><div class="sb"><p class="mut" id="a-mail"></p><p class="a-hier" id="m-hier"></p>${regel('button', 'a-in', 'tand', 'Instellingen', 'Banen, tijden, contact en back-up')}${regel('button', 'a-nm', 'naam', 'Mijn naam', 'Zo zien de anderen jou')}${regel('button', 'a-ww', 'slot', 'Wachtwoord wijzigen', 'Voor deze app')}${regel('a', 'a-hl', 'boek', 'Handleiding', 'Uitleg per onderwerp')}${regel('button', 'a-ov', 'info', 'Over deze app', 'Maker, versie en hulp')}${regel('button', 'a-uit', 'uit', 'Uitloggen', 'Op dit apparaat')}<p class="recht">${RECHT}</p></div></dialog>`);
   v.querySelector('#a-mail').textContent = mail;
-  kaart.querySelector('#a-menu').onclick = () => v.showModal();
+  window.TPV_MEER = () => v.showModal(); window.TPV_BEHEER = beheer;
+  kaart.querySelector('#a-menu').onclick = window.TPV_MEER;
+  kaart.querySelector('#a-inst').onclick = () => window.TPV_INSTEL();
   v.querySelector('.sh button').onclick = () => v.close();
   // Eerst het menu dicht, dan pas het gekozen venster open.
   v.addEventListener('click', (e) => { if (e.target === v || e.target.closest('button.mr')) v.close(); }, true);
   v.querySelector('#a-uit').onclick = () => sb.auth.signOut({ scope: 'local' });
-  v.querySelector('#a-bu').onclick = beheer;
   v.querySelector('#a-ov').onclick = over;
   v.querySelector('#a-in').onclick = () => window.TPV_INSTEL();
   v.querySelector('#a-nm').onclick = () => (ik ? mijnNaam() : alert('Dit werkt zodra de beheerder de database heeft bijgewerkt.'));
