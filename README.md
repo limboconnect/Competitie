@@ -34,6 +34,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.47.3** (30 december 2026): aanvoerder kiezen uit de spelers in plaats van de naam opnieuw typen
 - **1.47.2** (30 december 2026): Bericht aan aanvoerder alleen bij Team, verwijderen bij Team wijzigen
 - **1.47.1** (30 december 2026): bij KNLTB krijgt ook de stap waar het team nu is een vinkje
 - **1.47.0** (30 december 2026): een team heeft de tabbladen Wedstrijden, Team en KNLTB, met de volgende stap in beeld
