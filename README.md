@@ -34,6 +34,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.48.1** (30 december 2026): bij 1 of 2 tennisteams thuis staat 2 banen achter het team, kantinedienst niet meer dubbel
 - **1.48.0** (30 december 2026): Speeldagen compacter, met teams op één regel en wijzigen achter een tik
 - **1.47.3** (30 december 2026): aanvoerder kiezen uit de spelers in plaats van de naam opnieuw typen
 - **1.47.2** (30 december 2026): Bericht aan aanvoerder alleen bij Team, verwijderen bij Team wijzigen
