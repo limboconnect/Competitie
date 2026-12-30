@@ -34,6 +34,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.52.0** (30 december 2026): Kantine heeft een schema per maand, laat zien of een team echt nog ontbreekt en hoe vaak elk team thuis speelt
 - **1.51.0** (30 december 2026): bij Totaal deelt de knop Delen ook het banenschema, als afbeelding en in de pdf
 - **1.50.0** (30 december 2026): banenschema van alle speeldagen bij Totaal, tabblad bij Speeldagen heet nu Banen reserveren
 - **1.49.0** (30 december 2026): een speeldag heeft de tabbladen Overzicht en Invullen, zodat er bij het invullen niets verspringt
