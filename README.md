@@ -34,6 +34,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.46.1** (30 december 2026): op de pc hebben alle schermen dezelfde randen, dezelfde blauwe balk en even brede kolommen
 - **1.46.0** (29 december 2026): Beschikbare plekken op Start compacter, met aantallen
 - **1.45.1** (29 december 2026): tabblad Banen heeft op de pc dezelfde indeling als Speeldagen
 - **1.45.0** (29 december 2026): lijst met banen die in de ClubApp gereserveerd moeten worden, met seintje bij wijzigingen
