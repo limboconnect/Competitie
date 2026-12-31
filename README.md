@@ -36,6 +36,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html` en in `versie.txt`. De app kijkt in `versie.txt` of er een nieuwere versie is en laadt zichzelf dan opnieuw.
 
+- **1.64.2** (31 december 2026): twee mensen kunnen tegelijk hetzelfde team wijzigen zonder elkaars werk te overschrijven, waarschuwing bij een dubbel team, lettertypen op de eigen site
 - **1.64.1** (31 december 2026): uitleg over het inlezen bij Nieuw jaar
 - **1.64.0** (31 december 2026): speeldata en aanbod van de KNLTB inlezen uit de pdf, aanbod per jaar aanpassen. Voer hiervoor één keer `supabase/aanbod.sql` uit; bestaande gegevens blijven staan
 - **1.63.0** (31 december 2026): nieuw jaar aanmaken, jaar kiezen op Start en teams meenemen
