@@ -34,6 +34,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html`.
 
+- **1.59.0** (31 december 2026): Teams filtert met tegels per stap en een balk voor tennis en padel, het dropdownmenu is weg
 - **1.58.0** (31 december 2026): prijzen en bijdrage samen op één tabblad bij Kosten, met alleen de competities die teams hebben
 - **1.57.0** (31 december 2026): Betaald en Ballen elk een eigen tabblad bij Kosten, met filter en het aantal blikken per team
 - **1.56.0** (31 december 2026): Kosten als één rekening, met de berekening per regel, wat de club betaalt en wat al is ontvangen
