@@ -1,11 +1,45 @@
 // Verbindt de app met Supabase: inloggen, gegevens lezen en opslaan, en bestanden opslaan op het toestel.
 // © 2026 Ilja Lemmens
 {
-const VERSIE = '1.60.0', MAKER = 'Ilja Lemmens', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
+const VERSIE = '1.61.0', MAKER = 'Ilja Lemmens', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
 // Testversie staat aan of uit bij Instellingen. Voor het inloggen is dat alleen bekend als het op dit toestel eerder is gelezen.
 let TEST = false; try { TEST = localStorage.getItem('tpv-test') === '1'; } catch {}
 Object.defineProperty(window, 'TPV_TEST', { get: () => { const aan = cache.get('days/info-instel')?.test !== false; try { localStorage.setItem('tpv-test', aan ? '1' : '0'); } catch {} return aan; } });
 const cfg = window.TPV_CONFIG || {}, el = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; };
+// ---- Automatisch bijwerken ----
+// Op de site staat in versie.txt de nieuwste versie. Is die anders, dan laadt de app zichzelf opnieuw.
+// Dat gebeurt nooit terwijl iemand iets invult of terwijl er nog iets wordt opgeslagen. Dan komt er een balkje met een knop.
+let opslaan = 0;
+{
+  const balk = el('<div id="nieuw" role="status" hidden><span></span><button type="button">Bijwerken</button></div>'), knop = balk.querySelector('button');
+  const las = (k) => { try { return sessionStorage.getItem(k); } catch { return null; } }, zet = (k, v) => { try { if (v) sessionStorage.setItem(k, v); else sessionStorage.removeItem(k); } catch {} };
+  const zeg = (t, metKnop) => { balk.querySelector('span').textContent = t; knop.hidden = !metKnop; balk.hidden = false; };
+  let nieuw = '', actief = Date.now(), laatst = 0, weg = false;
+  const typt = () => { const a = document.activeElement; return !!a && a.matches('textarea,select,input:not([type=checkbox]):not([type=radio])'); };
+  const bezig = () => opslaan > 0 || typt() || !!document.querySelector('#toast')?.checkVisibility() || !!document.querySelector('dialog[open]:not(#dlg)') || [...document.querySelectorAll('#poort input')].some((i) => i.value) || !!window.TPV_BEZIG?.();
+  function herlaad() { if (weg) return; if (opslaan > 0) { setTimeout(herlaad, 300); return; } weg = true; zet('tpv-bij', nieuw); if (!document.querySelector('#poort')) window.TPV_PLEK?.(); location.reload(); }
+  // Eén keer vanzelf per versie: lukt dat niet, dan alleen nog met de knop. Zo kan de app nooit blijven herladen.
+  function probeer(meteen) { if (!nieuw || weg) return; if (las('tpv-bij') !== nieuw && !bezig() && (meteen || Date.now() - actief > 60000)) herlaad(); else if (balk.hidden) zeg('Er is een nieuwe versie van de app.', true); }
+  async function kijk(meteen) {
+    if (weg || document.hidden) return; laatst = Date.now();
+    try {
+      const r = await fetch('versie.txt?t=' + laatst, { cache: 'no-store' }), v = r.ok ? (await r.text()).trim() : '';
+      if (!/^\d+\.\d+\.\d+$/.test(v) || v === VERSIE) return;
+      // Haal de pagina vers op, zodat de browser niet de oude uit het geheugen pakt. Staat de nieuwe er nog niet, dan later opnieuw.
+      const p = await fetch(location.pathname, { cache: 'reload' });
+      if (p.ok && (await p.text()).includes('koppeling.js?v=' + v)) { nieuw = v; probeer(meteen); }
+    } catch {}
+  }
+  knop.onclick = () => { if (window.TPV_BEZIG?.() || document.querySelector('dialog[open]:not(#dlg)')) zeg('Rond eerst af wat je aan het invullen bent.', true); else herlaad(); };
+  for (const e of ['pointerdown', 'keydown', 'input', 'scroll']) document.addEventListener(e, () => { actief = Date.now(); }, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (nieuw) probeer(true); else if (Date.now() - laatst > 30000) kijk(true); } });
+  setInterval(() => { if (nieuw) probeer(); else if (Date.now() - laatst > 300000) kijk(); }, 5000);
+  document.addEventListener('DOMContentLoaded', () => {
+    document.body.append(balk);
+    if (las('tpv-bij') === VERSIE) { zet('tpv-bij'); toegang.then(() => { zeg('De app is bijgewerkt naar versie ' + VERSIE + '.'); setTimeout(() => { if (!nieuw) balk.hidden = true; }, 6000); }); }
+    kijk(true);
+  });
+}
 const sb = cfg.url && cfg.key ? supabase.createClient(cfg.url, cfg.key) : null;
 
 const poort = el(`<div id="poort"><form><img src="logo.png" alt=""><h1>TPV competitieleiding</h1>${TEST ? '<p class="test"><b>Testversie.</b> Het Excel-bestand is leidend.</p>' : ''}
@@ -172,9 +206,9 @@ const db = {
   }),
   doc: (p) => ({
     async get() { const d = goed(await sb.from('docs').select('data').eq('path', p).maybeSingle()); return { exists: !!d, data: () => d && d.data }; },
-    async set(d) { goed(await sb.from('docs').upsert({ path: p, data: d })); if (!p.startsWith('files/')) { cache.set(p, structuredClone(d)); merkMij(p); meld(deel(p)); } },
-    async update(d) { goed(await sb.rpc('doc_wijzig', { p_path: p, p_data: d })); cache.set(p, { ...cache.get(p), ...structuredClone(d) }); merkMij(p); meld(deel(p)); },
-    async delete() { goed(await sb.from('docs').delete().eq('path', p)); if (cache.delete(p)) meld(deel(p)); }
+    async set(d) { opslaan++; try { goed(await sb.from('docs').upsert({ path: p, data: d })); } finally { opslaan--; } if (!p.startsWith('files/')) { cache.set(p, structuredClone(d)); merkMij(p); meld(deel(p)); } },
+    async update(d) { opslaan++; try { goed(await sb.rpc('doc_wijzig', { p_path: p, p_data: d })); } finally { opslaan--; } cache.set(p, { ...cache.get(p), ...structuredClone(d) }); merkMij(p); meld(deel(p)); },
+    async delete() { opslaan++; try { goed(await sb.from('docs').delete().eq('path', p)); } finally { opslaan--; } if (cache.delete(p)) meld(deel(p)); }
   })
 };
 const downloads = {
@@ -199,7 +233,8 @@ const noteer = () => db.doc('days/info-backup').set({ op: new Date().toISOString
 async function maakGelijk(docs) {
   const oud = new Map(alles().map((x) => [x.path, JSON.stringify(x.data)])), nieuw = new Set(docs.map((x) => x.path));
   const zet = docs.filter((x) => oud.get(x.path) !== JSON.stringify(x.data)), weg = [...oud.keys()].filter((p) => !nieuw.has(p));
-  try { if (zet.length) goed(await sb.from('docs').upsert(zet)); for (let i = 0; i < weg.length; i += 100) goed(await sb.from('docs').delete().in('path', weg.slice(i, i + 100))); } finally { await laad(); meld(); }
+  opslaan++;
+  try { if (zet.length) goed(await sb.from('docs').upsert(zet)); for (let i = 0; i < weg.length; i += 100) goed(await sb.from('docs').delete().in('path', weg.slice(i, i + 100))); } finally { opslaan--; await laad(); meld(); }
 }
 function lees(tekst) {
   let o; try { o = JSON.parse(tekst); } catch { return null; }
