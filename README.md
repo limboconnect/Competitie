@@ -34,6 +34,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html` en in `versie.txt`. De app kijkt in `versie.txt` of er een nieuwere versie is en laadt zichzelf dan opnieuw.
 
+- **1.62.0** (31 december 2026): voorbereiding op meer jaren, het jaartal staat niet meer vast in de app
 - **1.61.0** (31 december 2026): de app werkt zichzelf bij naar de nieuwste versie
 - **1.60.0** (31 december 2026): meer uitwijkparken voor tennis, met adres en maximum aantal teams per park
 - **1.59.0** (31 december 2026): Teams filtert met tegels per stap en een balk voor tennis en padel, het dropdownmenu is weg

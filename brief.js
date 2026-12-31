@@ -6,7 +6,7 @@ window.maakBrief = async (g) => {
   const b64 = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u); const b = new Uint8Array(await r.arrayBuffer()); let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s); };
   for (const [f, n, st] of [['Barlow-400', 'Barlow', 'normal'], ['Barlow-600', 'Barlow', 'bold'], ['Oswald-500', 'Oswald', 'normal']]) { doc.addFileToVFS(`${f}.ttf`, await b64(`lib/fonts/${f}.ttf`)); doc.addFont(`${f}.ttf`, n, st); }
   const logo = `data:image/png;base64,${await b64('logo.png')}`;
-  doc.setProperties({ title: `Aanvoerdersbrief ${g.sz} 2027`, author: 'TPV Voerendaal' }); doc.setLanguage('nl');
+  doc.setProperties({ title: `Aanvoerdersbrief ${g.sz} ${g.jaar}`, author: 'TPV Voerendaal' }); doc.setLanguage('nl');
   const L = 18, B = 174, ONDER = 279, PT = 0.3528; let y = 0;
   const font = (z = 11, vet = false, kl = inkt, fam = 'Barlow') => { doc.setFont(fam, vet ? 'bold' : 'normal'); doc.setFontSize(z); doc.setTextColor(kl); };
   const nieuw = () => { doc.addPage(); doc.setFillColor(nav); doc.rect(0, 0, 210, 5, 'F'); y = 18; };
@@ -44,7 +44,7 @@ window.maakBrief = async (g) => {
 
   // ---- De brief ----
   doc.setFillColor(nav); doc.rect(0, 0, 210, 36, 'F'); doc.addImage(logo, 'PNG', L, 7, 22, 22);
-  font(22, false, '#ffffff', 'Oswald'); doc.text('Informatie voor aanvoerders', L + 28, 18.5); font(12, false, '#ffffff'); doc.text(`${g.sz[0].toUpperCase()}${g.sz.slice(1)} 2027, ${g.wie.join(' en ')}`, L + 28, 25.5); y = 44;
+  font(22, false, '#ffffff', 'Oswald'); doc.text('Informatie voor aanvoerders', L + 28, 18.5); font(12, false, '#ffffff'); doc.text(`${g.sz[0].toUpperCase()}${g.sz.slice(1)} ${g.jaar}, ${g.wie.join(' en ')}`, L + 28, 25.5); y = 44;
   p('Beste aanvoerder,'); p(`De ${g.sz} begint bijna. Fijn dat je dit voor je team op je neemt. In deze brief lees je wat je vooraf regelt en hoe een speeldag bij ons verloopt. Deel de informatie ook met je teamgenoten.`, { na: 3 });
   const voor = ['**Kantinedienst:** kijk in bijlage 2 wanneer jullie zijn ingedeeld en geef dat door aan je team.', `**Bijdrage:** maak de bijdrage voor je team over vóór **${g.betaal}**.`, `**Ballen:** haal de ballen op **${g.ballen}** op bij het park. Kun je niet, vraag dan een teamgenoot.`, '**Speeldagen:** houd ook de inhaaldagen vrij. Alle data staan in bijlage 1.'];
   const vh = 12.5 + voor.reduce((n, s) => n + hoogte(s, B - 13) + 0.9, 0); doc.setFillColor('#f3f7fa'); doc.setDrawColor('#cfd8df'); doc.setLineWidth(0.25); doc.roundedRect(L, y, B, vh, 3, 3, 'FD');
@@ -106,6 +106,6 @@ window.maakBrief = async (g) => {
       }
     }
   }
-  const N = doc.getNumberOfPages(); for (let i = 1; i <= N; i++) { doc.setPage(i); font(9, false, grijs); doc.text(`TPV Voerendaal, ${g.sz} 2027`, L, 289); doc.text(`${i} van ${N}`, L + B, 289, { align: 'right' }); }
+  const N = doc.getNumberOfPages(); for (let i = 1; i <= N; i++) { doc.setPage(i); font(9, false, grijs); doc.text(`TPV Voerendaal, ${g.sz} ${g.jaar}`, L, 289); doc.text(`${i} van ${N}`, L + B, 289, { align: 'right' }); }
   return { blob: doc.output('blob'), n: N };
 };

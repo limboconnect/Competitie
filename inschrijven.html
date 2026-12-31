@@ -32,8 +32,8 @@ pre{font:16px/1.5 Barlow,system-ui,sans-serif;white-space:pre-wrap;overflow-wrap
 <script>
 {
 const DAG={di:'Dinsdag',do:'Donderdag',vr:'Vrijdag',za:'Zaterdag',zo:'Zondag'};
-const SEIZ={vj27:'Voorjaar 2027',zm27:'Zomer 2027',nj27:'Najaar 2027'},SZN={vj27:'Voorjaars',zm27:'Zomer',nj27:'Najaars'},SZK={vj27:'voorjaar',zm27:'zomer',nj27:'najaar'};
-const ALLEEN={zm27:'padel'};
+const SRT={vj:'Voorjaar',zm:'Zomer',nj:'Najaar'},SEIZ={},SZN={};{const z=new URLSearchParams(location.search).get('s')||'',k=z.slice(0,2);if(/^(vj|zm|nj)(2[7-9]|[3-9]\d)$/.test(z)){SEIZ[z]=SRT[k]+' 20'+z.slice(2);SZN[z]=SRT[k]+(k==='zm'?'':'s')}}
+const ALLEEN=Object.fromEntries(Object.keys(SEIZ).filter(z=>z.startsWith('zm')).map(z=>[z,'padel']));
 const PD=(d,l)=>[[`Padel ${d}, gemengd (alle combinaties)`,'Gemengd',l],[`Padel Dames ${d}`,'DD',l],[`Padel Heren ${d}`,'HD',l]].map(([a,b,c])=>[a+', '+(c||'alle leeftijden'),b,c]);
 const AANBOD={'tennis-di':[['Dames Dubbel, ochtend','DD','']],
 'tennis-do':[['Heren Dubbel 50+, ochtend','HD','50+'],['Dames Dubbel, ochtend','DD',''],['Heren Dubbel 17+, avond','HD','17+'],['Dames Dubbel 17+, avond','DD','17+'],['8&9-tennis 17+, avond','8&9 tennis','17+']],
@@ -84,7 +84,7 @@ document.addEventListener('input',e=>{if($('fo')?.contains(e.target))lees()});
 document.addEventListener('change',e=>{const i=e.target.id;if(!$('fo')||!['sport','day','mee'].includes(i))return;lees();if(i==='sport'){if(!dagen(F.sport).includes(F.day))F.day='';F.cat=''}if(i==='day')F.cat='';fout={};bewaar();form();$(i).focus()});
 document.addEventListener('click',e=>{if(e.target.id==='bij'){lees();F.spelers.push('');bewaar();form();$('s'+(F.spelers.length-1)).focus()}});
 document.addEventListener('submit',e=>{e.preventDefault();lees();if(check())return klaar();form();const x=document.querySelector('[aria-invalid=true]')||$('e-spelers');x.focus?.();x.scrollIntoView({block:'center'})});
-if(goed)$('sub').textContent=`${SZN[sz]}competitie ${ALLEEN[sz]?ALLEEN[sz]+' ':''}2027`;
+if(goed)$('sub').textContent=`${SZN[sz]}competitie ${ALLEEN[sz]?ALLEEN[sz]+' ':''}${2000+ +sz.slice(2)}`;
 if(!goed)$('app').innerHTML=`<div class="vak"><p><b>Deze link is niet compleet.</b></p><p>Gebruik de link of de QR-code die je van de competitieleiding hebt gekregen.</p></div><p>${los}</p>`;
 else if(T&&vandaag>=T)$('app').innerHTML=`<div class="vak"><p><b>De inschrijving is gesloten.</b></p><p>Inschrijven kon tot en met ${laatste()}.</p></div><p>Toch nog een vraag? Mail ${sporten.map(s=>`<a href="mailto:${adres(s)}" style="overflow-wrap:anywhere">${adres(s)}</a>${sporten.length>1?` (${s})`:''}`).join(' of ')}.</p>`;
 else form();
