@@ -1,7 +1,7 @@
 // Verbindt de app met Supabase: inloggen, gegevens lezen en opslaan, en bestanden opslaan op het toestel.
 // © 2026 Ilja Lemmens
 {
-const VERSIE = '1.62.0', MAKER = 'Ilja Lemmens', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
+const VERSIE = '1.63.0', MAKER = 'Ilja Lemmens', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
 // Testversie staat aan of uit bij Instellingen. Voor het inloggen is dat alleen bekend als het op dit toestel eerder is gelezen.
 let TEST = false; try { TEST = localStorage.getItem('tpv-test') === '1'; } catch {}
 Object.defineProperty(window, 'TPV_TEST', { get: () => { const aan = cache.get('days/info-instel')?.test !== false; try { localStorage.setItem('tpv-test', aan ? '1' : '0'); } catch {} return aan; } });
@@ -229,6 +229,7 @@ const maakBestand = async (docs) => {
   await downloads.save({ filename: `TPV back-up ${nu.getFullYear()}-${p(nu.getMonth() + 1)}-${p(nu.getDate())} ${p(nu.getHours())}.${p(nu.getMinutes())}.json`, data: new Blob([JSON.stringify({ soort: 'tpv-backup', app: VERSIE, gemaakt: nu.toISOString(), docs }, null, 1)], { type: 'application/json' }) });
 };
 const noteer = () => db.doc('days/info-backup').set({ op: new Date().toISOString() }).catch((e) => console.error(e));
+window.TPV_BACKUP = async () => { await maakBestand(alles()); await noteer(); };
 // Maakt de database gelijk aan docs. Eerst schrijven, dan pas weghalen wat er niet meer bij hoort.
 async function maakGelijk(docs) {
   const oud = new Map(alles().map((x) => [x.path, JSON.stringify(x.data)])), nieuw = new Set(docs.map((x) => x.path));
@@ -275,6 +276,7 @@ function wijzigingen() {
     if (/^\d{4}-/.test(k)) return `Kantine en banen ${dag(k)}`;
     if (k === 'info-algemeen') return 'Contact, sleutel en envelop';
     if (k === 'info-instel') return 'Instellingen';
+    if (k === 'info-jaren') return 'Nieuw jaar';
     return `Prijzen en betaalgegevens, ${(SZ()[k.slice(5)] || '').toLowerCase()}`;
   };
   const l = [...meta].filter(([p]) => p !== 'days/info-backup' && cache.has(p)).sort((a, b) => new Date(b[1].op) - new Date(a[1].op)).slice(0, 10), v = el('<div class="vak"></div>');
