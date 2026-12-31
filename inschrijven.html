@@ -29,6 +29,7 @@ pre{font:16px/1.5 Barlow,system-ui,sans-serif;white-space:pre-wrap;overflow-wrap
 <header><div><img src="logo.png" alt=""><div><h1>Team inschrijven</h1><p id="sub">TPV Voerendaal</p></div></div></header>
 <main><div id="app"><p>Het formulier wordt geladen.</p></div><noscript><p>Voor dit formulier moet JavaScript aan staan. Je kunt ook gewoon een mail sturen naar de competitieleiding.</p></noscript>
 <footer><p>Wat je invult, blijft op je eigen toestel en gaat alleen via je eigen mail naar de competitieleiding van TPV Voerendaal.</p><p>© Ilja Lemmens</p></footer></main>
+<script src="config.js"></script>
 <script>
 {
 const DAG={di:'Dinsdag',do:'Donderdag',vr:'Vrijdag',za:'Zaterdag',zo:'Zondag'};
@@ -87,6 +88,10 @@ document.addEventListener('submit',e=>{e.preventDefault();lees();if(check())retu
 if(goed)$('sub').textContent=`${SZN[sz]}competitie ${ALLEEN[sz]?ALLEEN[sz]+' ':''}${2000+ +sz.slice(2)}`;
 if(!goed)$('app').innerHTML=`<div class="vak"><p><b>Deze link is niet compleet.</b></p><p>Gebruik de link of de QR-code die je van de competitieleiding hebt gekregen.</p></div><p>${los}</p>`;
 else if(T&&vandaag>=T)$('app').innerHTML=`<div class="vak"><p><b>De inschrijving is gesloten.</b></p><p>Inschrijven kon tot en met ${laatste()}.</p></div><p>Toch nog een vraag? Mail ${sporten.map(s=>`<a href="mailto:${adres(s)}" style="overflow-wrap:anywhere">${adres(s)}</a>${sporten.length>1?` (${s})`:''}`).join(' of ')}.</p>`;
-else form();
+else(async()=>{
+// Tot en met 2027 staat het aanbod vast. Daarna haalt het formulier de lijst op die de competitieleiding in de app heeft gezet. Lukt dat niet, dan geldt de lijst hierboven.
+const cfg=window.TPV_CONFIG;if(+sz.slice(2)>27&&cfg?.url&&cfg?.key)try{const r=await fetch(cfg.url+'/rest/v1/rpc/aanbod',{method:'POST',headers:{apikey:cfg.key,'Content-Type':'application/json'},body:JSON.stringify({p_seizoen:sz}),signal:AbortSignal.timeout?.(6000)}),a=r.ok?await r.json():null;
+if(a&&typeof a==='object'&&Object.values(a).every(l=>Array.isArray(l)&&l.every(c=>Array.isArray(c)&&typeof c[0]==='string'))){for(const k in AANBOD)delete AANBOD[k];for(const k in a)if(a[k].length)AANBOD[k]=a[k]}}catch{}
+if(!cats().some(c=>c[0]===F.cat))F.cat='';if(F.sport&&F.day&&!dagen(F.sport).includes(F.day))F.day='';form()})();
 }
 </script></body></html>

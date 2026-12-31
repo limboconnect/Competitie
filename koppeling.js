@@ -1,7 +1,7 @@
 // Verbindt de app met Supabase: inloggen, gegevens lezen en opslaan, en bestanden opslaan op het toestel.
 // © 2026 Ilja Lemmens
 {
-const VERSIE = '1.63.0', MAKER = 'Ilja Lemmens', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
+const VERSIE = '1.64.0', MAKER = 'Ilja Lemmens', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
 // Testversie staat aan of uit bij Instellingen. Voor het inloggen is dat alleen bekend als het op dit toestel eerder is gelezen.
 let TEST = false; try { TEST = localStorage.getItem('tpv-test') === '1'; } catch {}
 Object.defineProperty(window, 'TPV_TEST', { get: () => { const aan = cache.get('days/info-instel')?.test !== false; try { localStorage.setItem('tpv-test', aan ? '1' : '0'); } catch {} return aan; } });
@@ -277,6 +277,7 @@ function wijzigingen() {
     if (k === 'info-algemeen') return 'Contact, sleutel en envelop';
     if (k === 'info-instel') return 'Instellingen';
     if (k === 'info-jaren') return 'Nieuw jaar';
+    if (k.startsWith('info-aanbod-')) return `Aanbod ${(SZ()[k.slice(12)] || '').toLowerCase()}`;
     return `Prijzen en betaalgegevens, ${(SZ()[k.slice(5)] || '').toLowerCase()}`;
   };
   const l = [...meta].filter(([p]) => p !== 'days/info-backup' && cache.has(p)).sort((a, b) => new Date(b[1].op) - new Date(a[1].op)).slice(0, 10), v = el('<div class="vak"></div>');

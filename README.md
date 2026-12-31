@@ -25,6 +25,8 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 | `handleiding.html` | handleiding, met afbeeldingen in `handleiding/` |
 | `config.js` | adres en openbare sleutel van het Supabase-project |
 | `supabase/setup.sql` | tabellen en toegangsregels |
+| `supabase/aanbod.sql` | laat het inschrijfformulier de lijst met competities lezen, zit ook in `setup.sql` |
+| `knltb.js` | leest de pdf-bestanden van de KNLTB, met `lib/pdf.min.js` (PDF.js van Mozilla, Apache 2.0) |
 | `brief.js` | opmaak en vaste teksten van de aanvoerdersbrief |
 | `inschrijven.html` | openbaar inschrijfformulier. Heeft geen toegang tot de database en maakt alleen een mail klaar. Seizoen en sluitingsdatum staan in de link (`?s=zm27&t=2027-02-15`) |
 | `lijst.js` | opmaak van de lijst voor de penningmeester, de stickers voor de ballen en de poster met QR-code |
@@ -34,6 +36,7 @@ De app draait op GitHub Pages. De gegevens staan in Supabase en zijn alleen zich
 
 Het versienummer staat bovenaan in `koppeling.js`. Verhoog het bij elke wijziging, ook achter `koppeling.js?v=` in `index.html` en in `versie.txt`. De app kijkt in `versie.txt` of er een nieuwere versie is en laadt zichzelf dan opnieuw.
 
+- **1.64.0** (31 december 2026): speeldata en aanbod van de KNLTB inlezen uit de pdf, aanbod per jaar aanpassen. Voer hiervoor één keer `supabase/aanbod.sql` uit; bestaande gegevens blijven staan
 - **1.63.0** (31 december 2026): nieuw jaar aanmaken, jaar kiezen op Start en teams meenemen
 - **1.62.0** (31 december 2026): voorbereiding op meer jaren, het jaartal staat niet meer vast in de app
 - **1.61.0** (31 december 2026): de app werkt zichzelf bij naar de nieuwste versie
