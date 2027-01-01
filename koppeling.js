@@ -1,7 +1,7 @@
 // Verbindt de app met Supabase: inloggen, gegevens lezen en opslaan, en bestanden opslaan op het toestel.
 // © 2026 Ilja Lemmens
 {
-const VERSIE = '1.64.2', MAKER = 'Ilja Lemmens', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
+const VERSIE = '1.65.0', MAKER = 'Ilja Lemmens', RECHT = `© 2026 Ilja Lemmens, versie ${VERSIE}`;
 // Testversie staat aan of uit bij Instellingen. Voor het inloggen is dat alleen bekend als het op dit toestel eerder is gelezen.
 let TEST = false; try { TEST = localStorage.getItem('tpv-test') === '1'; } catch {}
 Object.defineProperty(window, 'TPV_TEST', { get: () => { const aan = cache.get('days/info-instel')?.test !== false; try { localStorage.setItem('tpv-test', aan ? '1' : '0'); } catch {} return aan; } });
@@ -92,18 +92,43 @@ function toonHier() {
   const naam = ik || mailNaam;
   for (const q of ['#a-naam', '#m-kop']) document.querySelector(q).textContent = naam;
   document.querySelector('.av').textContent = naam.charAt(0).toUpperCase(); document.querySelector('.av').classList.toggle('aan', !!ik);
+  toonGezien();
   for (const x of voet) x.textContent = ik ? (hier.length ? `Ook in de app: ${opsom(hier)}` : 'Alleen jij bent nu in de app') : '';
+}
+// Laatst gezien: onder je naam staat wanneer de anderen de app voor het laatst gebruikten. Per persoon wordt alleen de laatste keer bewaard.
+// Zolang gezien.sql nog niet is uitgevoerd, blijft ook dit weg.
+let gezien = null, gzUit = false, gzTijd = 0;
+function wanneer(t) {
+  if (!t) return 'nog niet gezien';
+  const d = new Date(t), nu = new Date(), dag = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()), n = Math.round((dag(nu) - dag(d)) / 864e5), uur = `${d.getHours()}.${String(d.getMinutes()).padStart(2, '0')}`;
+  if (n <= 0) return 'vandaag ' + uur; if (n === 1) return 'gisteren ' + uur;
+  const kort = (o) => d.toLocaleDateString('nl-NL', o).replace(/\./g, '');
+  return n < 180 ? `${kort({ weekday: 'short', day: 'numeric', month: 'short' })} ${uur}` : kort({ day: 'numeric', month: 'short', year: 'numeric' });
+}
+function toonGezien() {
+  const a = document.querySelector('#a-gz'), m = document.querySelector('#m-gz'); if (!a) return;
+  const l = (gezien || []).filter((x) => !x.ik).map((x) => ({ ...x, nu: hier.includes(String(x.wie).slice(0, 30)) })).sort((p, q) => q.nu - p.nu || new Date(q.moment || 0) - new Date(p.moment || 0) || p.wie.localeCompare(q.wie));
+  document.body.classList.toggle('gz', !!l.length); document.body.style.setProperty('--gz', Math.min(l.length, 4));
+  const rij = (x, vol) => { const r = el('<span class="gzr"><b></b><span></span></span>'); r.firstChild.textContent = x.wie; r.lastChild.textContent = x.nu ? (vol ? 'Nu in de app' : 'nu') : wanneer(x.moment); r.lastChild.className = x.nu ? 'nu' : ''; return r; };
+  a.replaceChildren(...l.slice(0, 4).map((x) => rij(x))); m.replaceChildren(...l.map((x) => rij(x, true)));
+}
+async function meldGezien() {
+  if (gzUit || !ik) return; clearTimeout(gzTijd); gzTijd = setTimeout(() => !document.hidden && meldGezien(), 120000);
+  const { data, error } = await sb.rpc('laatst_gezien');
+  if (error) { if (/PGRST202|42883/.test(error.code || '')) gzUit = true; return; }
+  if (Array.isArray(data)) { gezien = data; toonGezien(); }
 }
 async function aanwezig(user) {
   const { data, error } = await sb.rpc('wie_ben_ik'); if (error || !data) return;
   ik = data; mijn = user.id || user.email;
   document.querySelector('main').before(el('<p id="samen" role="status" hidden><i></i><span></span></p>')); toonHier();
+  meldGezien(); document.addEventListener('visibilitychange', meldGezien);
   await sb.realtime.setAuth();
   kanaal = sb.channel('aanwezig', { config: { private: true, presence: { key: mijn } } });
   let klaar = false, timer = 0;
   const meldMij = () => { if (klaar && !document.hidden) kanaal.track({ naam: ik }); };
   kanaal.on('presence', { event: 'sync' }, () => {
-    hier = Object.entries(kanaal.presenceState()).filter(([k]) => k !== mijn).map(([, l]) => String(l.at(-1)?.naam || '').slice(0, 30)).filter(Boolean).sort((a, b) => a.localeCompare(b)); toonHier();
+    hier = Object.entries(kanaal.presenceState()).filter(([k]) => k !== mijn).map(([, l]) => String(l.at(-1)?.naam || '').slice(0, 30)).filter(Boolean).sort((a, b) => a.localeCompare(b)); toonHier(); clearTimeout(gzTijd); if (!document.hidden) gzTijd = setTimeout(meldGezien, 1500);
   }).subscribe((s) => { klaar = s === 'SUBSCRIBED'; if (klaar) meldMij(); else { hier = []; toonHier(); } });
   // Wie de app twee minuten niet in beeld heeft, telt niet meer mee.
   document.addEventListener('visibilitychange', () => { clearTimeout(timer); if (document.hidden) timer = setTimeout(() => klaar && kanaal.untrack(), 120000); else meldMij(); });
@@ -124,7 +149,7 @@ function mijnNaam() {
     e.preventDefault(); const naam = d.querySelector('input').value.trim(); if (!naam) return;
     const { data, error } = await sb.rpc('zet_naam', { p_naam: naam });
     if (error || !data) { d.querySelector('[role=status]').textContent = 'Dat lukte niet. Controleer je verbinding en probeer het opnieuw.'; return; }
-    ik = data; if (kanaal) kanaal.track({ naam: ik }); toonHier(); d.close();
+    ik = data; if (kanaal) kanaal.track({ naam: ik }); toonHier(); meldGezien(); d.close();
   };
 }
 
@@ -139,8 +164,8 @@ const ICOON = {
 const regel = (t, id, ic, kop, uitleg) => `<${t} ${t === 'a' ? 'href="handleiding.html"' : 'type="button"'} id="${id}" class="mr"><svg viewBox="0 0 24 24" aria-hidden="true">${ICOON[ic]}</svg><span>${kop}<small>${uitleg}</small></span><i aria-hidden="true">›</i></${t}>`;
 // Pc: onder in de linkerbalk staan Instellingen, je naam met een menu, en de versie. Telefoon: hetzelfde achter de knop Meer in de onderste balk.
 function account(mail) {
-  const kaart = el(`<footer id="account"><button type="button" id="a-inst"><svg viewBox="0 0 24 24" aria-hidden="true">${ICOON.tand}</svg>Instellingen</button><button type="button" id="a-menu" aria-haspopup="dialog"><span class="av" aria-hidden="true"></span><span><b id="a-naam"></b><small class="a-hier" id="a-hier"></small></span><i aria-hidden="true">›</i></button><p class="recht">${RECHT}</p></footer>`);
-  const v = el(`<dialog id="menu" aria-labelledby="m-kop"><div class="sh"><h2 id="m-kop" style="margin:0"></h2><button type="button">Sluiten</button></div><div class="sb"><p class="mut" id="a-mail"></p><p class="a-hier" id="m-hier"></p>${regel('button', 'a-in', 'tand', 'Instellingen', 'Banen, tijden, contact en back-up')}${regel('button', 'a-nm', 'naam', 'Mijn naam', 'Zo zien de anderen jou')}${regel('button', 'a-ww', 'slot', 'Wachtwoord wijzigen', 'Voor deze app')}${regel('a', 'a-hl', 'boek', 'Handleiding', 'Uitleg per onderwerp')}${regel('button', 'a-ov', 'info', 'Over deze app', 'Maker, versie en hulp')}${regel('button', 'a-uit', 'uit', 'Uitloggen', 'Op dit apparaat')}<p class="recht">${RECHT}</p></div></dialog>`);
+  const kaart = el(`<footer id="account"><button type="button" id="a-inst"><svg viewBox="0 0 24 24" aria-hidden="true">${ICOON.tand}</svg>Instellingen</button><button type="button" id="a-menu" aria-haspopup="dialog"><span class="av" aria-hidden="true"></span><span><b id="a-naam"></b><small class="a-hier" id="a-hier"></small><small class="gzj">Jij bent in de app</small></span><i aria-hidden="true">›</i><span id="a-gz"></span></button><p class="recht">${RECHT}</p></footer>`);
+  const v = el(`<dialog id="menu" aria-labelledby="m-kop"><div class="sh"><h2 id="m-kop" style="margin:0"></h2><button type="button">Sluiten</button></div><div class="sb"><p class="mut" id="a-mail"></p><p class="a-hier" id="m-hier"></p><div id="m-gz" aria-label="Laatst gezien" role="group"></div>${regel('button', 'a-in', 'tand', 'Instellingen', 'Banen, tijden, contact en back-up')}${regel('button', 'a-nm', 'naam', 'Mijn naam', 'Zo zien de anderen jou')}${regel('button', 'a-ww', 'slot', 'Wachtwoord wijzigen', 'Voor deze app')}${regel('a', 'a-hl', 'boek', 'Handleiding', 'Uitleg per onderwerp')}${regel('button', 'a-ov', 'info', 'Over deze app', 'Maker, versie en hulp')}${regel('button', 'a-uit', 'uit', 'Uitloggen', 'Op dit apparaat')}<p class="recht">${RECHT}</p></div></dialog>`);
   v.querySelector('#a-mail').textContent = mail;
   window.TPV_MEER = () => v.showModal(); window.TPV_BEHEER = beheer;
   kaart.querySelector('#a-menu').onclick = window.TPV_MEER;
